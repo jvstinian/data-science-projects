@@ -27,6 +27,11 @@ utils/m4
 finance/m4
 statistics/m4
 vendor/**/m4
+.libs
+py-compile
+
+# Custom log files
+log.*
 
 # pkg-config files
 utils/libjatkutils.pc

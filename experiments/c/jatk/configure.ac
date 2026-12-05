@@ -7,7 +7,7 @@ AM_INIT_AUTOMAKE([-Wall -Werror foreign tar-ustar])
 # LT_INIT
 
 AC_CONFIG_MACRO_DIR([m4])
-AC_CONFIG_SUBDIRS([vendor/mtwister utils statistics finance])
+AC_CONFIG_SUBDIRS([vendor/mtwister utils statistics finance python])
 
 # Export absolute paths to the umbrella source and build trees
 export JATK_TOP_SRCDIR="$abs_top_srcdir"
