@@ -210,6 +210,7 @@ int dataframe_data_realloc(struct DataFrame* dfp){
     size_t new_data_capacity = new_row_capacity * dfp->total_record_size;
     size_t i, offset, field_size;
 
+    /* TODO: Remove when ready */
     printf("Diagnostic: calling realloc for dataframe data\n");
     dfp->data = realloc(dfp->data, new_data_capacity * sizeof(unsigned char));
     if (dfp->data == NULL) {
@@ -217,12 +218,10 @@ int dataframe_data_realloc(struct DataFrame* dfp){
     }
     dfp->rowcapacity = new_row_capacity;
 
-    /* TODO: The following use of the for loop is incorrect.
-     *       One must instead descend from dfp->ncols - 1 to 0.
-     *       Use 
-     *       i = dfp->ncols; while (i > 1) { i--; ... }
-     *       instead. */
-    for (i = 1; i < dfp->ncols; i++) {
+    i = dfp->ncols;
+    /* Note that column i = 0 is skipped as there's no need to move data */
+    while (i > 1) { 
+        i--; 
         offset = dfp->offsets[i];
         field_size = dfp->field_sizes[i];
         memcpy(dfp->data + new_row_capacity * offset, dfp->data + old_row_capacity * offset, old_row_capacity * field_size);
@@ -235,6 +234,7 @@ void dataframe_print(struct DataFrame* dfp){
     char** strs;
     float* flts;
     double* dbls;
+    enum DataType dtype;
 
     for (c = 0; c < dfp->ncols; c++) {
         /* To get here we must have 0 < dfp->ncols */
@@ -247,8 +247,7 @@ void dataframe_print(struct DataFrame* dfp){
     for (r = 0; r < dfp->nrows; r++) {
         for (c = 0; c < dfp->ncols; c++) {
             /* To get here we must have 0 < dfp->ncols */
-            /* TODO: Declare enum DataType before the loop */
-            enum DataType dtype = schema_get_type(dfp->schema, c);
+            dtype = schema_get_type(dfp->schema, c);
             char term = ',';
             if (c == (dfp->ncols - 1)) {
                 term = '\n';
@@ -304,7 +303,6 @@ void dataframe_destroy(struct DataFrame* dfp){
 /* NOTE (JS): Removing const from input (p) and output. */
 char* str_find_quote(char* p, char quote_char, char escape_char){
     char* ret = p;
-    printf("Char: %c", *ret);
     while ((ret != NULL) && (*ret != '\0')) {
         ret = strchr(ret, quote_char);
         if( ret != NULL ){
@@ -318,8 +316,7 @@ char* str_find_quote(char* p, char quote_char, char escape_char){
             }
         }
     }
-    /* TODO: Consider if ret == NULL */
-    if (*ret == '\0') {
+    if ((ret != NULL) && (*ret == '\0')) {
         ret = NULL;
     }
     return ret;
@@ -499,18 +496,16 @@ int dataframe_parse_header(struct DataFrame* dfp, DelimitedStringParser* sp, con
     return status;
 }
 
-int dataframe_parse_line(struct DataFrame* dfp, DelimitedStringParser* sp, const char* line) {
-    /* TODO: We might want to add the line number as an input
-     *       and use this in any error messages below. */
+int dataframe_parse_line(struct DataFrame* dfp, DelimitedStringParser* sp, size_t line_number, const char* line) {
     int status = 0;
     size_t i;
     const char* fldstr;
     if ((status = delimited_string_parser_set_line(sp, line)) != 0) {
-        fprintf(stderr, "dataframe_parse_line: failed to set line");
+        fprintf(stderr, "dataframe_parse_line: failed to set line for line number %lu", line_number);
         return status;
     }
     if ((status = delimited_string_parser_execute(sp)) != 0) {
-        fprintf(stderr, "dataframe_parse_line: parser execution failed");
+        fprintf(stderr, "dataframe_parse_line: parser execution failed for line number %lu", line_number);
         return status;
     }
 
@@ -520,8 +515,14 @@ int dataframe_parse_line(struct DataFrame* dfp, DelimitedStringParser* sp, const
             return status;
         }
     }
-    /* TODO: On parsing, we might need to make sure the number of parsed fields is
-     *       as expected.  This would likely be logic added to another method. */
+
+    /* NOTE (JS): If we allow for more flexible CSV parsing in which we support extracting fields
+     *            in an arbitrary order, then the following check will need to be updated */
+    if (sp->length < dfp->ncols) {
+        fprintf(stderr, "dataframe_parse_line: missing fields in line number %lu", line_number);
+        return 5;
+    }
+
     for (i = 0; i < dfp->ncols; i++) {
         fldstr = delimited_string_parser_get_field(sp, i);
         
@@ -545,6 +546,8 @@ int dataframe_parse_line(struct DataFrame* dfp, DelimitedStringParser* sp, const
     }
     dfp->nrows++; /* Increment the number of rows */
 }
+
+struct DataFrame* dataframe_read_file(const char* filename, struct DataSchema* sp);
 
 int main(void) {
     FILE *file = fopen("example.txt", "r");
@@ -597,7 +600,7 @@ int main(void) {
         printf("\tField 1: %s\n", dsp->fields[1]);
 
         if (i > 0) {
-            dataframe_parse_line(dfp, dsp, line);
+            dataframe_parse_line(dfp, dsp, i, line);
         } else {
             dataframe_parse_header(dfp, dsp, line);
         }
@@ -607,7 +610,6 @@ int main(void) {
     printf("Printing dataframe: \n");
     dataframe_print(dfp);
     dataframe_destroy(dfp);
-    schema_destroy(schema);
 
     if (feof(file)) {
         fprintf(stdout, "main: reached end-of-file - %s\n", strerror(errno));
@@ -619,6 +621,95 @@ int main(void) {
 
     free(line); // Must free the dynamically allocated buffer
     fclose(file);
+
+    printf("\nAgain...\n");
+    fflush(stdout);
+    dfp = dataframe_read_file("example.txt", schema);
+    if (dfp == NULL) {
+        fprintf(stderr, "main: could not read file into dataframe");
+    } else {
+        printf("Printing dataframe: \n");
+        dataframe_print(dfp);
+        dataframe_destroy(dfp);
+    }
+    schema_destroy(schema);
     return 0;
+}
+
+struct DataFrame* dataframe_read_file(const char* filename, struct DataSchema* sp) {
+    char *line = NULL;
+    size_t len = 0;
+    ssize_t nread;
+    size_t i = 0;
+    FILE *file;
+
+    struct DataFrame* dfp = dataframe_create(/*initial rows*/ 1u, sp);
+    if (dfp == NULL) {
+        fprintf(stderr, "dataframe_read_file: unable to create dataframe");
+        return NULL;
+    }
+
+    DelimitedStringParser* dsp = delimited_string_parser_empty(',', '\"', '\\', sp->length);
+    if (dfp == NULL) {
+        fprintf(stderr, "dataframe_read_file: unable to create string parser");
+        dataframe_destroy(dfp);
+        return NULL;
+    }
+
+    file = fopen(filename, "r");
+    if (file == NULL) {
+        perror("Failed to open file");
+        fprintf(stderr, "dataframe_read_file: %s\n", strerror(errno));
+        delimited_string_parser_destroy(dsp);
+        dataframe_destroy(dfp);
+        return NULL;
+    }
+
+    nread = getline(&line, &len, file);
+    if (nread != -1) {
+        if (nread > 0 && line[nread - 1] == '\n') {
+            line[nread - 1] = '\0';
+        }
+        dataframe_parse_header(dfp, dsp, line);
+    } else if (feof(file)) {
+        fprintf(stdout, "dataframe_read_file: reached end-of-file of %s while trying to read header: %s\n", filename, strerror(errno));
+        if (line != NULL) free(line);
+        delimited_string_parser_destroy(dsp);
+        dataframe_destroy(dfp);
+        return NULL;
+    } else if (ferror(file)) {
+        fprintf(stdout, "dataframe_read_file: encountered unknown error in file %s while trying to read header: %s\n", filename, strerror(errno));
+        if (line != NULL) free(line);
+        delimited_string_parser_destroy(dsp);
+        dataframe_destroy(dfp);
+        return NULL;
+    }
+
+    /* Process the body */
+    while ((nread = getline(&line, &len, file)) != -1) {
+        /* Remove trailing newline if present */
+        if (nread > 0 && line[nread - 1] == '\n') {
+            line[nread - 1] = '\0';
+        }
+        dataframe_parse_line(dfp, dsp, i, line);
+        i++;
+    }
+    if (line != NULL) free(line); /* Free line */
+    delimited_string_parser_destroy(dsp);
+
+    if (ferror(file)) {
+        fprintf(stderr, "dataframe_read_file: error reading line %lu of file %s: %s\n", i, filename, strerror(errno));
+        dataframe_destroy(dfp);
+        return NULL;
+    }
+
+    if (!feof(file)) {
+        fprintf(stdout, "dataframe_read_file: unexpected exit without reaching end of file %s, processed %lu lines\n", filename, i);
+        dataframe_destroy(dfp);
+        return NULL;
+    }
+        
+    fclose(file);
+    return dfp;
 }
 
