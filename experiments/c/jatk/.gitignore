@@ -14,7 +14,6 @@ depcomp
 install-sh
 libtool
 ltmain.sh
-m4/
 missing
 .deps
 ar-lib
@@ -22,6 +21,34 @@ stamp-h1
 *.a
 *.lo
 *.la
+m4/libtool.m4
+m4/lt*.m4
+utils/m4
+finance/m4
+statistics/m4
+vendor/**/m4
+.libs
+py-compile
+
+# Custom log files
+log.*
+
+# pkg-config files
+utils/libjatkutils.pc
+statistics/libjatkstatistics.pc
+finance/libjatkfinance.pc
+
+# Arch makepkg
+arch/pkg
+arch/src
+arch/*.zst
 
 # Dist
 *.tar.gz
+
+# Binaries
+file-example
+equity-example
+
+# Data
+example.txt
