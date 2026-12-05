@@ -1,20 +1,23 @@
 /* This was translated from the earlier Haskell implementation */
+#include "pareto.h"
 #include <math.h> /* INFINITY */
 
+/*
 struct ParetoDistParams {
     double scale;
     double shape;
 };
+*/
 
 static double compl_cumulative(struct ParetoDistParams params, double x) {
     return pow(params.scale / x, params.shape);
 }
 
-double cumulative(struct ParetoDistParams params, double x) {
+double pareto_cdf(struct ParetoDistParams params, double x) {
     return 1.0 - compl_cumulative(params, x);
 }
 
-double mean(struct ParetoDistParams params) {
+double pareto_mean(struct ParetoDistParams params) {
     if (params.shape <= 1.0) {
         return INFINITY;
     }
