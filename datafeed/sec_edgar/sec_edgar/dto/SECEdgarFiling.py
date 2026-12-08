@@ -10,7 +10,7 @@ import uuid
 class SECEdgarFiling(Base):
     __tablename__ = "filings"
 
-    jobId = Column(UUID(as_uuid=True), default=uuid.uuid4, primary_key=True)
+    jobId = Column(UUID(as_uuid=True), nullable=False)
     createdAt = Column(DateTime, default=func.now())
 
     cik = Column(BigInteger) # , ForeignKey(["company_attributes.jobId", "company_attributes.cik"]))
@@ -210,7 +210,7 @@ class SECEdgarFiling(Base):
             for k in ["filmNumber", "items", "size"]:
                 if d[k] == "":
                     d[k] = None
-            if len(d["fileNumber"]) > 9:
+            if len(d["fileNumber"]) > 10:
                 # TODO: address or properly log
                 fileNumber = d["fileNumber"]
                 print(f"Got file number {fileNumber} of length {len(fileNumber)}")

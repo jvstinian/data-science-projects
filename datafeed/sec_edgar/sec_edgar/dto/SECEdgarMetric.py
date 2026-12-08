@@ -8,7 +8,7 @@ import uuid
 class SECEdgarMetric(Base):
     __tablename__ = "metrics"
 
-    jobId = Column(UUID(as_uuid=True), default=uuid.uuid4, primary_key=True)
+    jobId = Column(UUID(as_uuid=True), nullable=False)
     createdAt = Column(DateTime, default=func.now())
 
     metric_id   = Column(Integer, Identity(start=100, increment=1), primary_key=True)

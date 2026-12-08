@@ -8,7 +8,7 @@ import uuid
 class SECEdgarReportPrefix(Base):
     __tablename__ = "report_prefixes"
 
-    jobId = Column(UUID(as_uuid=True))
+    jobId = Column(UUID(as_uuid=True), nullable=False)
     createdAt = Column(DateTime, default=func.now())
 
     report_id    = Column(Integer, Identity(start=10, increment=1), primary_key=True)

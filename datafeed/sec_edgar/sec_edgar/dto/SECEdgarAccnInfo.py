@@ -12,7 +12,7 @@ from datetime import date
 class SECEdgarAccnInfo(Base):
     __tablename__ = "accninfo"
 
-    jobId = Column(UUID(as_uuid=True), default=uuid.uuid4, primary_key=True)
+    jobId = Column(UUID(as_uuid=True), nullable=False)
     createdAt = Column(DateTime, default=func.now())
 
     cik = Column(BigInteger)

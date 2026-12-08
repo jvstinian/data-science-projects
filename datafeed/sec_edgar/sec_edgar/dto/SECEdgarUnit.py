@@ -8,7 +8,7 @@ import uuid
 class SECEdgarUnit(Base):
     __tablename__ = "units"
 
-    jobId = Column(UUID(as_uuid=True))
+    jobId = Column(UUID(as_uuid=True), nullable=False)
     createdAt = Column(DateTime, default=func.now())
 
     unit_id    = Column(Integer, Identity(start=10, increment=1), primary_key=True)
