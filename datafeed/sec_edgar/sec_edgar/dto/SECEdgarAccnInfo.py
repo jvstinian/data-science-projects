@@ -2,7 +2,7 @@ from sqlalchemy import Column, Text, String, Numeric, SmallInteger, BigInteger, 
 from sqlalchemy.types import ARRAY, CHAR
 from sqlalchemy.dialects.postgresql import UUID
 from sec_edgar.dto.base import Base
-from sec_edgar.dto.SECEdgarCompanyAttributes import SECEdgarCompanyAttributes
+from sec_edgar.dto.SECEdgarCompany import SECEdgarCompany
 
 import uuid
 from copy import deepcopy
@@ -25,9 +25,9 @@ class SECEdgarAccnInfo(Base):
 
     __table_args__ = (
         ForeignKeyConstraint(
-            ["jobId", "cik"],
-            ["company_attributes.jobId", "company_attributes.cik"],
-            name="accninfo_jobId_cik_fkey"
+            ["cik"],
+            ["companies.cik"],
+            name="accninfo_cik_fkey"
         ),
     )
 

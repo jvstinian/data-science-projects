@@ -9,7 +9,7 @@ import uuid
 class SECEdgarCompany(Base):
     __tablename__ = "companies"
 
-    jobId = Column(UUID(as_uuid=True), primary_key=True)
+    jobId = Column(UUID(as_uuid=True), nullable=False)
     createdAt = Column(DateTime, default=func.now())
 
     cik                = Column(BigInteger  , primary_key=True)

@@ -2,7 +2,7 @@ from sqlalchemy import Column, String, Integer, BigInteger, Date, DateTime, func
 from sqlalchemy.types import CHAR
 from sqlalchemy.dialects.postgresql import UUID
 from sec_edgar.dto.base import Base
-from sec_edgar.dto.SECEdgarCompanyAttributes import SECEdgarCompanyAttributes
+from sec_edgar.dto.SECEdgarCompany import SECEdgarCompany
 
 import uuid
 from datetime import date
@@ -26,9 +26,9 @@ class SECEdgarReportedValuesFlow(Base):
 
     __table_args__ = (
         ForeignKeyConstraint(
-            ["jobId", "cik"],
-            ["company_attributes.jobId", "company_attributes.cik"],
-            name="reported_values_flow_jobId_cik_fkey"
+            ["cik"],
+            ["companies.cik"],
+            name="reported_values_flow_cik_fkey"
         ),
     )
 
