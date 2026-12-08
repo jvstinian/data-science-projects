@@ -87,10 +87,10 @@ def downgrade():
 
     op.execute(
         """
-    DROP TABLE company_attributes;
-
-    ALTER TABLE filings DROP CONSTRAINT filings_jobId_cik_fkey;
+    ALTER TABLE filings DROP CONSTRAINT "filings_jobId_cik_fkey";
     DROP TABLE filings;
+
+    DROP TABLE company_attributes;
 
     DROP TABLE job_ids;
         """
