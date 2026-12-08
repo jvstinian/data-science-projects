@@ -28,7 +28,7 @@ def upgrade():
         filed DATE NOT NULL, 
         fy SMALLINT, 
         fp VARCHAR(2) NOT NULL, 
-        PRIMARY KEY ("jobId", accn), 
+        PRIMARY KEY (accn), 
         FOREIGN KEY("jobId", cik) REFERENCES company_attributes ("jobId", cik)
     )
         """
@@ -42,7 +42,7 @@ def upgrade():
         metric VARCHAR(256) NOT NULL, 
         label VARCHAR(1024), 
         description VARCHAR(4096), 
-        PRIMARY KEY ("jobId", metric_id)
+        PRIMARY KEY (metric_id)
     )
         """
     )

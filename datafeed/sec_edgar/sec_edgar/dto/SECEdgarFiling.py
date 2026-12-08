@@ -10,7 +10,7 @@ import uuid
 class SECEdgarFiling(Base):
     __tablename__ = "filings"
 
-    jobId = Column(UUID(as_uuid=True), default=uuid.uuid4, primary_key=True)
+    jobId = Column(UUID(as_uuid=True), nullable=False)
     createdAt = Column(DateTime, default=func.now())
 
     cik = Column(BigInteger) # , ForeignKey(["company_attributes.jobId", "company_attributes.cik"]))

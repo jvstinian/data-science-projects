@@ -73,7 +73,7 @@ def upgrade():
         items VARCHAR(64), 
         core_type VARCHAR(32) NOT NULL, 
         size BIGINT, 
-        PRIMARY KEY ("jobId", "accessionNumber"),
+        PRIMARY KEY ("accessionNumber"),
         FOREIGN KEY("jobId", cik) REFERENCES company_attributes ("jobId", cik)
     );
         """
@@ -81,10 +81,6 @@ def upgrade():
 
 
 def downgrade():
-    # TODO
-    # conn = op.get_bind()
-    # SECEdgarJobId.__table__.drop(conn)
-
     op.execute(
         """
     ALTER TABLE filings DROP CONSTRAINT "filings_jobId_cik_fkey";
