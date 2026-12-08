@@ -28,6 +28,7 @@ class SECEdgarReportedValuesFlow(Base):
         ForeignKeyConstraint(
             ["jobId", "cik"],
             ["company_attributes.jobId", "company_attributes.cik"],
+            name="reported_values_flow_jobId_cik_fkey"
         ),
     )
 

@@ -86,15 +86,15 @@ def upgrade():
 def downgrade():
     op.execute(
         """
-    ALTER TABLE reported_values_flow DROP CONSTRAINT reported_values_flow_jobId_cik_fkey;
+    ALTER TABLE reported_values_flow DROP CONSTRAINT "reported_values_flow_jobId_cik_fkey";
     DROP TABLE reported_values_flow;
 
-    ALTER TABLE reported_values_stock DROP CONSTRAINT reported_values_stock_jobId_cik_fkey;
+    ALTER TABLE reported_values_stock DROP CONSTRAINT "reported_values_stock_jobId_cik_fkey";
     DROP TABLE reported_values_stock;
 
     DROP TABLE metrics;
 
-    ALTER TABLE accninfo DROP CONSTRAINT accninfo_jobId_cik_fkey;
+    ALTER TABLE accninfo DROP CONSTRAINT "accninfo_jobId_cik_fkey";
     DROP TABLE accninfo;
         """
     )

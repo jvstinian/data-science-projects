@@ -5,6 +5,8 @@ from sec_edgar.dto.base import Base
 from sec_edgar.dto.SECEdgarCompanyAttributes import SECEdgarCompanyAttributes
 
 import uuid
+from copy import deepcopy
+from datetime import date
 
 
 class SECEdgarAccnInfo(Base):
@@ -25,6 +27,7 @@ class SECEdgarAccnInfo(Base):
         ForeignKeyConstraint(
             ["jobId", "cik"],
             ["company_attributes.jobId", "company_attributes.cik"],
+            name="accninfo_jobId_cik_fkey"
         ),
     )
 
@@ -42,8 +45,12 @@ class SECEdgarAccnInfo(Base):
 
     @classmethod
     def from_dict(cls, job_id: uuid.UUID, cik: int, accninfo: dict):
+        adjaccninfo = deepcopy(accninfo)
+        adjaccninfo["filed"] = date.fromisoformat(accninfo["filed"])
+        adjaccninfo["fy"] = int(accninfo["fy"])
+
         return cls(
             jobId=job_id,
             cik=cik,
-            **adjfiling
+            **adjaccninfo
         )
