@@ -210,7 +210,7 @@ class SECEdgarFiling(Base):
             for k in ["filmNumber", "items", "size"]:
                 if d[k] == "":
                     d[k] = None
-            if len(d["fileNumber"]) > 9:
+            if len(d["fileNumber"]) > 10:
                 # TODO: address or properly log
                 fileNumber = d["fileNumber"]
                 print(f"Got file number {fileNumber} of length {len(fileNumber)}")

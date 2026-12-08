@@ -14,7 +14,7 @@ class SECEdgarCompany(Base):
 
     cik                = Column(BigInteger  , primary_key=True)
     name               = Column(String(256) , nullable=False)
-    website            = Column(String(1024), nullable=False)
+    # website            = Column(String(1024), nullable=False)
 
     def __repr__(self):
         return (
