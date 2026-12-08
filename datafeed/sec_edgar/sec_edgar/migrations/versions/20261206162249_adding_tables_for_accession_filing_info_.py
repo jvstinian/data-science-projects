@@ -1,7 +1,7 @@
 """Adding tables for accession filing info and metrics.
 
 Revision ID: 615cf26e9d44
-Revises: 66ebe10689e4
+Revises: a89bc54e7cbd
 Create Date: 2026-12-06 16:22:49.384442+00:00
 
 """
@@ -11,7 +11,7 @@ import sqlalchemy as sa
 
 # revision identifiers, used by Alembic.
 revision = '615cf26e9d44'
-down_revision = '66ebe10689e4'
+down_revision = 'a89bc54e7cbd'
 branch_labels = None
 depends_on = None
 
@@ -29,7 +29,7 @@ def upgrade():
         fy SMALLINT, 
         fp VARCHAR(2) NOT NULL, 
         PRIMARY KEY (accn), 
-        FOREIGN KEY("jobId", cik) REFERENCES company_attributes ("jobId", cik)
+        CONSTRAINT accninfo_cik_fkey FOREIGN KEY(cik) REFERENCES companies (cik)
     )
         """
     )
@@ -59,7 +59,7 @@ def upgrade():
             "end" DATE NOT NULL, 
             val BIGINT NOT NULL, 
             PRIMARY KEY (accn, reportprefix, metric_id, unit, "end"), 
-            FOREIGN KEY("jobId", cik) REFERENCES company_attributes ("jobId", cik)
+            CONSTRAINT reported_values_stock_cik_fkey FOREIGN KEY(cik) REFERENCES companies (cik)
     )
         """
     )
@@ -77,7 +77,7 @@ def upgrade():
             "end" DATE NOT NULL, 
             val BIGINT NOT NULL, 
             PRIMARY KEY (accn, reportprefix, metric_id, unit, start, "end"), 
-            FOREIGN KEY("jobId", cik) REFERENCES company_attributes ("jobId", cik)
+            CONSTRAINT reported_values_flow_cik_fkey FOREIGN KEY(cik) REFERENCES companies (cik)
     )
         """
     )
@@ -86,15 +86,15 @@ def upgrade():
 def downgrade():
     op.execute(
         """
-    ALTER TABLE reported_values_flow DROP CONSTRAINT "reported_values_flow_jobId_cik_fkey";
+    ALTER TABLE reported_values_flow DROP CONSTRAINT reported_values_flow_cik_fkey;
     DROP TABLE reported_values_flow;
 
-    ALTER TABLE reported_values_stock DROP CONSTRAINT "reported_values_stock_jobId_cik_fkey";
+    ALTER TABLE reported_values_stock DROP CONSTRAINT reported_values_stock_cik_fkey;
     DROP TABLE reported_values_stock;
 
     DROP TABLE metrics;
 
-    ALTER TABLE accninfo DROP CONSTRAINT "accninfo_jobId_cik_fkey";
+    ALTER TABLE accninfo DROP CONSTRAINT accninfo_cik_fkey;
     DROP TABLE accninfo;
         """
     )
