@@ -1,4 +1,4 @@
-from sqlalchemy import Column, String, Integer, BigInteger, Date, DateTime, func, ForeignKey, ForeignKeyConstraint
+from sqlalchemy import Column, String, Integer, BigInteger, Date, DateTime, func, ForeignKeyConstraint
 from sqlalchemy.types import CHAR
 from sqlalchemy.dialects.postgresql import UUID
 from sec_edgar.dto.base import Base
