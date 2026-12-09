@@ -16,13 +16,13 @@ class SECEdgarReportedValuesFlow(Base):
 
     cik = Column(BigInteger)
 
-    accn         = Column(CHAR(20)  , primary_key=True)
-    reportprefix = Column(String(16), primary_key=True)
-    metric_id    = Column(Integer   , primary_key=True)
-    unit         = Column(String(16), primary_key=True)
-    start        = Column(Date      , primary_key=True)
-    end          = Column(Date      , primary_key=True)
-    val          = Column(BigInteger, nullable=False)
+    accn      = Column(CHAR(20)  , primary_key=True)
+    report_id = Column(Integer   , primary_key=True)
+    metric_id = Column(Integer   , primary_key=True)
+    unit_id   = Column(Integer   , primary_key=True)
+    start     = Column(Date      , primary_key=True)
+    end       = Column(Date      , primary_key=True)
+    val       = Column(BigInteger, nullable=False)
 
     __table_args__ = (
         ForeignKeyConstraint(
@@ -45,10 +45,7 @@ class SECEdgarReportedValuesFlow(Base):
     #     )
 
     @classmethod
-    def from_dict(cls, job_id: uuid.UUID, cik: int, reportprefix: str, metric_id: int, unit: str, valinfo: dict):
-        if len(unit) > 16:
-            print(f"Unit {unit} is too long")
-
+    def from_dict(cls, job_id: uuid.UUID, cik: int, report_id: int, metric_id: int, unit_id: int, valinfo: dict):
         adjvalinfo = valinfo
         adjvalinfo["val"] = int(valinfo["val"])
         adjvalinfo["start"] = date.fromisoformat(valinfo["start"])
@@ -57,8 +54,8 @@ class SECEdgarReportedValuesFlow(Base):
         return cls(
             jobId=job_id,
             cik=cik,
-            reportprefix=reportprefix,
+            report_id=report_id,
             metric_id=metric_id,
-            unit=unit,
+            unit_id=unit_id,
             **adjvalinfo
         )

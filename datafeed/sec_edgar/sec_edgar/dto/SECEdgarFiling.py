@@ -2,7 +2,7 @@ from sqlalchemy import Column, Text, String, Numeric, Integer, BigInteger, Date,
 from sqlalchemy.types import ARRAY, CHAR
 from sqlalchemy.dialects.postgresql import UUID
 from sec_edgar.dto.base import Base
-from sec_edgar.dto.SECEdgarCompanyAttributes import SECEdgarCompanyAttributes
+from sec_edgar.dto.SECEdgarCompany import SECEdgarCompany
 
 import uuid
 
@@ -13,8 +13,9 @@ class SECEdgarFiling(Base):
     jobId = Column(UUID(as_uuid=True), nullable=False)
     createdAt = Column(DateTime, default=func.now())
 
-    cik = Column(BigInteger) # , ForeignKey(["company_attributes.jobId", "company_attributes.cik"]))
-    # cik = Column(BigInteger, ForeignKey("company_attributes.cik"))
+    # NOTE (JS): I've found an instance of an accession number for two ciks.
+    #            For this reason I've added cik to the primary key.
+    cik = Column(BigInteger, primary_key=True)
 
     accessionNumber    = Column(CHAR(20)  , primary_key=True)
     filingDate         = Column(Date      , nullable=False)
@@ -22,7 +23,7 @@ class SECEdgarFiling(Base):
     acceptanceDateTime = Column(DateTime  , nullable=False)
     act                = Column(String(16), nullable=True)
     form               = Column(String(32), nullable=False)
-    fileNumber         = Column(String(10) , nullable=True)
+    fileNumber         = Column(String(12) , nullable=True)
     filmNumber         = Column(BigInteger, nullable=True)
     items              = Column(String(64), nullable=True)
     core_type          = Column(String(32), nullable=False)
@@ -30,22 +31,12 @@ class SECEdgarFiling(Base):
 
     __table_args__ = (
         ForeignKeyConstraint(
-            ["jobId", "cik"],
-            ["company_attributes.jobId", "company_attributes.cik"],
+            ["cik"],
+            ["company_attributes.cik"],
+            name="filings_cik_fkey"
         ),
     )
 
-    # accessionNumber              str
-    # filingDate                   str Date
-    # reportDate                   str 
-    # acceptanceDateTime           str
-    # act                          str
-    # form                         str
-    # fileNumber                   str
-    # filmNumber                   str
-    # items                        str
-    # core_type                    str
-    # size                       int64
     # isXBRL                     int64
     # isInlineXBRL               int64
     # isXBRLNumeric            float64
@@ -60,110 +51,20 @@ class SECEdgarFiling(Base):
     # 4    0001193125-26-434841    2026-10-27    2026-10-25    2026-10-28T01:32:36.000Z        4                4    11218    0    0    0.0    xslF345X06/ownership.xml    4
     
     # counties = Column(Text, default=None)
-    # states = Column(Text, default=None)
     # femaCommunity = Column(ARRAY(Text), default=[])
-    # usaceDistrict = Column(ARRAY(Text), default=[])
-    # usaceDivision = Column(ARRAY(Text), default=[])
-    # femaRegion = Column(ARRAY(Integer), default=[])
-    # congdist = Column(ARRAY(Text), default=[])
-    # aiannh = Column(ARRAY(Text), default=[])
-    # sponsors = Column(Text, default=None)
-    # organizationRoles = Column(Text, default=None)
-    # organizationTypes = Column(Text, default=None)
-    # hasRiReport = Column(Text, default=None)
-    # hasPiReport = Column(Text, default=None)
-    # riReportName = Column(Text, default=None)
-    # piReportName = Column(Text, default=None)
-    # authorizationCategoryId = Column(Integer, default=None)
-    # comments = Column(String(255), default="")
-    # constructionEndDate = Column(DateTime, default=None)
-    # constructionStartDate = Column(DateTime, default=None)
-    # designFlow = Column(Integer, default=None)
     # designFrequency = Column(Numeric, default=None)
-    # emergencyPhoneNumber = Column(String(20), default="")
-    # floodReductionChannelId = Column(Integer, default=None)
-    # historicFloodwallSeepageId = Column(Integer, default=None)
-    # historicEmbankmentSandBoilsId = Column(Integer, default=None)
-    # historicEmbankmentSeepageId = Column(Integer, default=None)
-    # historicFloodwallSandBoilsId = Column(Integer, default=None)
-    # embankmentSettingId = Column(Integer, default=None)
-    # primaryEmbankmentTypeId = Column(Integer, default=None)
-    # primaryFloodwallTypeId = Column(Integer, default=None)
-    # floodwallMiles = Column(Numeric, default=0)
-    # miles = Column(Numeric, default=0)
-    # nonProjMiles = Column(Numeric, default=0)
-    # freeboard = Column(Numeric, default=0)
-    # lastEditedDate = Column(DateTime, default=None)
-    # crestWidth = Column(Numeric, default=None)
-    # isUsace = Column(Integer, default=0)
-    # lastEditedUserId = Column(Integer, default=None)
-    # leveeMiles = Column(Numeric, default=0)
-    # name = Column(String(100), default="")
-    # nonFederalIeiDate = Column(DateTime, default=None)
-    # lastPeriodicInspectionRating = Column(Integer, default=None)
-    # lastPeriodicInspectionDate = Column(DateTime, default=None)
-    # lastRoutineInspectionRating = Column(Integer, default=None)
-    # lastRoutineInspectionDate = Column(DateTime, default=None)
-    # palStatusId = Column(Integer, default=None)
-    # potentialHazardId = Column(Integer, default=None)
-    # priorIds = Column(String(200), default="")
-    # ripStatus = Column(Integer, default=None)
-    # systemId = Column(BigInteger, nullable=False)
-    # lisAlias = Column(String(20), default="")
-    # beginLatitude = Column(Numeric, default=None)
-    # beginLongitude = Column(Numeric, default=None)
-    # endLatitude = Column(Numeric, default=None)
-    # endLongitude = Column(Numeric, default=None)
-    # lsacRatingName = Column(String(20), default="")
-    # nonProj = Column(Integer, default=None)
-    # bpotCount = Column(Numeric, default=0)
-    # breachCount = Column(Integer, default=0)
-    # overtopBreachCount = Column(Integer, default=0)
-    # overtopCount = Column(Integer, default=0)
-    # performanceEventCount = Column(Integer, default=0)
-    # systemName = Column(String(75), default="")
-    # stewardOrgIds = Column(ARRAY(Integer), default=[])
-    # stationPointCount = Column(Integer, default=0)
-    # riskType = Column(Integer, default=None)
-    # riskAssessmentDate = Column(DateTime, default=None)
-    # negativeInspectionFindings = Column(String(4000), default="")
-    # negativeSlraFindings = Column(String(4000), default="")
-    # systemTypeId = Column(Integer, default=None)
-    # systemType = Column(Text, default=None)
-    # interestedAgencyId = Column(Integer, default=None)
-    # interestedAgency = Column(String(4000), default="")
-    # minHeight = Column(Numeric, default=None)
-    # maxHeight = Column(Numeric, default=None)
-    # riskActionsOM = Column(String(4000), default="")
-    # riskActionsRiskFactors = Column(String(4000), default="")
-    # riskActionsUnaccomplished = Column(String(4000), default="")
-    # riskConditionsOldFactors = Column(String(4000), default="")
-    # riskConditionsNewFactors = Column(String(4000), default="")
-    # riskConditionsOther = Column(String(4000), default="")
-    # riskConditionsFloodPerformance = Column(String(4000), default="")
-    # riskConditionsRecentInspection = Column(String(4000), default="")
-    # negativeInspectionFindingsId = Column(Integer, default=None)
-    # negativeSlraFindingsId = Column(Integer, default=None)
-    # floodSources = Column(String(4000), default="")
-    # waterSide = Column(String(10), default="")
-    # landSide = Column(String(10), default="")
-    # localEmergencyManagementAgency = Column(String(255), default="")
-    # minCrestWidth = Column(Numeric, default=0)
-    # maxCrestWidth = Column(Numeric, default=0)
-    # gageCodes = Column(String(4000), default="")
 
 
-    # def __repr__(self):
-    #     return (
-    #         "<USACESegment("
-    #         f"id='{self.id}',"
-    #         f"createdAt='{self.createdAt}',"
-    #         f"systemId='{self.systemId}',"
-    #         f"systemType='{self.systemType}',"
-    #         f"lastEditedDate='{self.lastEditedDate}',"
-    #         f"states='{self.states}',"
-    #         "...)>"
-    #     )
+    def __repr__(self):
+        return (
+            "<SECEdgarFiling("
+            f"jobId='{self.jobId}',"
+            f"createdAt='{self.createdAt}',"
+            f"accessionNumber='{self.accessionNumber}',"
+            f"filingDate='{self.filingDate}',"
+            f"form='{self.form}',"
+            "...)>"
+        )
 
     @classmethod
     def from_dict_list(cls, job_id: uuid.UUID, cik: int, recentfilings: dict):

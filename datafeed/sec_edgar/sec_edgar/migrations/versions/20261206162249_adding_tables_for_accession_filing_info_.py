@@ -1,7 +1,7 @@
 """Adding tables for accession filing info and metrics.
 
 Revision ID: 615cf26e9d44
-Revises: a89bc54e7cbd
+Revises: 66ebe10689e4
 Create Date: 2026-12-06 16:22:49.384442+00:00
 
 """
@@ -11,7 +11,7 @@ import sqlalchemy as sa
 
 # revision identifiers, used by Alembic.
 revision = '615cf26e9d44'
-down_revision = 'a89bc54e7cbd'
+down_revision = '66ebe10689e4'
 branch_labels = None
 depends_on = None
 
@@ -19,7 +19,7 @@ depends_on = None
 def upgrade():
     op.execute(
         """
-    CREATE TABLE accninfo (
+    CREATE TABLE periodic_filing_info (
         "jobId" UUID NOT NULL, 
         "createdAt" TIMESTAMP WITHOUT TIME ZONE, 
         cik BIGINT, 
@@ -29,7 +29,7 @@ def upgrade():
         fy SMALLINT, 
         fp VARCHAR(2) NOT NULL, 
         PRIMARY KEY (accn), 
-        CONSTRAINT accninfo_cik_fkey FOREIGN KEY(cik) REFERENCES companies (cik)
+        CONSTRAINT periodic_filing_info_cik_fkey FOREIGN KEY(cik) REFERENCES companies (cik)
     )
         """
     )
@@ -53,12 +53,12 @@ def upgrade():
             "createdAt" TIMESTAMP WITHOUT TIME ZONE, 
             cik BIGINT, 
             accn CHAR(20) NOT NULL, 
-            reportprefix VARCHAR(16) NOT NULL, 
+            report_id INTEGER NOT NULL, 
             metric_id INTEGER NOT NULL, 
-            unit VARCHAR(16) NOT NULL, 
+            unit_id INTEGER NOT NULL, 
             "end" DATE NOT NULL, 
             val BIGINT NOT NULL, 
-            PRIMARY KEY (accn, reportprefix, metric_id, unit, "end"), 
+            PRIMARY KEY (accn, report_id, metric_id, unit_id, "end"), 
             CONSTRAINT reported_values_stock_cik_fkey FOREIGN KEY(cik) REFERENCES companies (cik)
     )
         """
@@ -70,13 +70,13 @@ def upgrade():
             "createdAt" TIMESTAMP WITHOUT TIME ZONE, 
             cik BIGINT, 
             accn CHAR(20) NOT NULL, 
-            reportprefix VARCHAR(16) NOT NULL, 
+            report_id INTEGER NOT NULL, 
             metric_id INTEGER NOT NULL, 
-            unit VARCHAR(16) NOT NULL, 
+            unit_id INTEGER NOT NULL, 
             start DATE NOT NULL, 
             "end" DATE NOT NULL, 
             val BIGINT NOT NULL, 
-            PRIMARY KEY (accn, reportprefix, metric_id, unit, start, "end"), 
+            PRIMARY KEY (accn, report_id, metric_id, unit_id, start, "end"), 
             CONSTRAINT reported_values_flow_cik_fkey FOREIGN KEY(cik) REFERENCES companies (cik)
     )
         """
@@ -94,8 +94,8 @@ def downgrade():
 
     DROP TABLE metrics;
 
-    ALTER TABLE accninfo DROP CONSTRAINT accninfo_cik_fkey;
-    DROP TABLE accninfo;
+    ALTER TABLE periodic_filing_info DROP CONSTRAINT periodic_filing_info_cik_fkey;
+    DROP TABLE periodic_filing_info;
         """
     )
 
