@@ -9,8 +9,8 @@ from copy import deepcopy
 from datetime import date
 
 
-class SECEdgarAccnInfo(Base):
-    __tablename__ = "accninfo"
+class SECEdgarPeriodicFilingInfo(Base):
+    __tablename__ = "periodic_filing_info"
 
     jobId = Column(UUID(as_uuid=True), nullable=False)
     createdAt = Column(DateTime, default=func.now())
@@ -27,13 +27,13 @@ class SECEdgarAccnInfo(Base):
         ForeignKeyConstraint(
             ["cik"],
             ["companies.cik"],
-            name="accninfo_cik_fkey"
+            name="periodic_filing_info_cik_fkey"
         ),
     )
 
     def __repr__(self):
         return (
-            "<SECEdgarAccnInfo("
+            "<SECEdgarPeriodicFilingInfo("
             f"jobId='{self.jobId}',"
             f"createdAt='{self.createdAt}',"
             f"cik='{self.cik}',"
@@ -44,13 +44,13 @@ class SECEdgarAccnInfo(Base):
         )
 
     @classmethod
-    def from_dict(cls, job_id: uuid.UUID, cik: int, accninfo: dict):
-        adjaccninfo = deepcopy(accninfo)
-        adjaccninfo["filed"] = date.fromisoformat(accninfo["filed"])
-        adjaccninfo["fy"] = int(accninfo["fy"])
+    def from_dict(cls, job_id: uuid.UUID, cik: int, pfinfo: dict):
+        adjpfinfo = deepcopy(pfinfo)
+        adjpfinfo["filed"] = date.fromisoformat(pfinfo["filed"])
+        adjpfinfo["fy"] = int(pfinfo["fy"])
 
         return cls(
             jobId=job_id,
             cik=cik,
-            **adjaccninfo
+            **adjpfinfo
         )

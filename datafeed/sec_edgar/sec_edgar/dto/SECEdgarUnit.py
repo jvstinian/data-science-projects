@@ -24,12 +24,3 @@ class SECEdgarUnit(Base):
             "...)>"
         )
 
-    # @classmethod
-    # def from_dict(cls, job_id: uuid.UUID, cik: int, accninfo: dict):
-    #     return cls(
-    #         jobId=job_id,
-    #         cik=cik,
-    #         **adjfiling
-    #     )
-
-

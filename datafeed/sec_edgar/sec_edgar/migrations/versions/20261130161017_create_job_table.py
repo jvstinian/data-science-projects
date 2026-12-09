@@ -55,26 +55,38 @@ def upgrade():
         """
     )
 
+    op.execute(
+        """
+    CREATE TABLE companies (
+        "jobId" UUID NOT NULL, 
+        "createdAt" TIMESTAMP WITHOUT TIME ZONE, 
+        cik BIGINT NOT NULL, 
+        name VARCHAR(256) NOT NULL, 
+        -- website VARCHAR(1024) NOT NULL, 
+        PRIMARY KEY (cik)
+    );
+        """
+    )
 
     op.execute(
         """
     CREATE TABLE filings (
         "jobId" UUID NOT NULL, 
         "createdAt" TIMESTAMP WITHOUT TIME ZONE, 
-        cik BIGINT, 
+        cik BIGINT NOT NULL, 
         "accessionNumber" CHAR(20) NOT NULL, 
         "filingDate" DATE NOT NULL, 
         "reportDate" DATE, 
         "acceptanceDateTime" TIMESTAMP WITHOUT TIME ZONE NOT NULL, 
         act VARCHAR(16) NOT NULL, 
         form VARCHAR(32) NOT NULL, 
-        "fileNumber" VARCHAR(10), 
+        "fileNumber" VARCHAR(12), 
         "filmNumber" BIGINT, 
         items VARCHAR(64), 
         core_type VARCHAR(32) NOT NULL, 
         size BIGINT, 
-        PRIMARY KEY ("accessionNumber"),
-        FOREIGN KEY("jobId", cik) REFERENCES company_attributes ("jobId", cik)
+        PRIMARY KEY (cik, "accessionNumber"),
+        CONSTRAINT filings_cik_fkey FOREIGN KEY(cik) REFERENCES companies (cik)
     );
         """
     )
@@ -83,8 +95,10 @@ def upgrade():
 def downgrade():
     op.execute(
         """
-    ALTER TABLE filings DROP CONSTRAINT "filings_jobId_cik_fkey";
+    ALTER TABLE filings DROP CONSTRAINT filings_cik_fkey;
     DROP TABLE filings;
+    
+    DROP TABLE companies;
 
     DROP TABLE company_attributes;
 
