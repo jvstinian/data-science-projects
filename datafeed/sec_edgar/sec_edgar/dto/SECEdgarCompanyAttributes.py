@@ -1,3 +1,5 @@
+from sec_edgar.config import ENVIRONMENT
+from sec_edgar.logs import get_level_from_environment, setup_logging, get_logger
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy import Column, Boolean, Text, String, Numeric, SmallInteger, Integer, BigInteger, Date, DateTime, func
 from sqlalchemy.types import ARRAY, CHAR
@@ -6,6 +8,10 @@ from sec_edgar.dto.base import Base
 
 import uuid
 
+
+logger = get_logger("sec-edgar-dto-company-attributes")
+
+setup_logging(level=get_level_from_environment(ENVIRONMENT))
 
 class SECEdgarCompanyAttributes(Base):
     __tablename__ = "company_attributes"
@@ -27,35 +33,43 @@ class SECEdgarCompanyAttributes(Base):
     
     state_incorp       = Column(CHAR(2)     , nullable=False)
     state_incorp_desc  = Column(String(128) , nullable=False)
+    ein                = Column(BigInteger  , nullable=True)
 
-    # tickers: ['GOOGL', 'GOOG', 'GOOGM', 'GOOGN']
-    # exchanges: ['Nasdaq', 'Nasdaq', 'Nasdaq', 'Nasdaq']
-    # ein: 611767919
-    # lei: None
-    # description: 
-    # website: 
-    # investorWebsite: 
+    active             = Column(Boolean     , default=True, nullable=False)
 
-    # def __repr__(self):
-    #     return (
-    #         "<SECEdgarCompanyAttributes("
-    #         f"id='{self.id}',"
-    #         f"createdAt='{self.createdAt}',"
-    #         f"systemId='{self.systemId}',"
-    #         f"systemType='{self.systemType}',"
-    #         f"lastEditedDate='{self.lastEditedDate}',"
-    #         f"states='{self.states}',"
-    #         "...)>"
-    #     )
+    # Other fields not included:
+    # * lei
+    # * description
+    # * website
+    # * investorWebsite
+    # 
+    # I've looked at the data, and lei appears to be rarely populated.
+    # description, website, and investorWebsite appear to never be populated.
+
+    def __repr__(self):
+        return (
+            "<SECEdgarCompanyAttributes("
+            f"jobId='{self.jobId}',"
+            f"createdAt='{self.createdAt}',"
+            f"cik='{self.cik}',"
+            f"name='{self.name}',"
+            f"entityType='{self.entityType}',"
+            f"sic='{self.sic}',"
+            f"category='{self.category}',"
+            f"fiscalYearEnd='{self.fiscalYearEnd}',"
+            "...)>"
+        )
 
     @classmethod
     def from_dict(cls, job_id: uuid.UUID, data: dict):
         if len(data["stateOfIncorporation"]) > 2:
-            # TODO: Log
-            print(f"cik: {data['cik']} - stateOfIncorporation {data['stateOfIncorporation']} is too long")
+            cik = data['cik']
+            soc = data['stateOfIncorporation']
+            logger.error("stateOfIncorporation {soc} for cik {cik} is more than 2 characters")
         if len(data["stateOfIncorporationDescription"]) > 128:
-            # TODO: Log
-            print(f"cik: {data['cik']} - stateOfIncorporationDescription {data['stateOfIncorporationDescription']} is too long")
+            cik = data['cik']
+            socdesc = data['stateOfIncorporationDescription']
+            logger.error("stateOfIncorporationDescription {socdesc} for cik {cik} is more than 128 characters")
 
         key_map = {
             "cik": "cik",
@@ -70,10 +84,12 @@ class SECEdgarCompanyAttributes(Base):
             "fiscalYearEnd": "fiscalYearEnd",
             "state_incorp": "stateOfIncorporation",
             "state_incorp_desc": "stateOfIncorporationDescription",
+            "ein": "ein",
         }
         adj_data = { k: data[key_map[k]] for k in key_map }
 
         adj_data["cik"] = int(data["cik"].lstrip("0"))
+        adj_data["ein"] = int(data["ein"])
         adj_data["sic"] = int(data["sic"]) if data["sic"] != "" else None
 
         return cls(jobId=job_id, **adj_data)
