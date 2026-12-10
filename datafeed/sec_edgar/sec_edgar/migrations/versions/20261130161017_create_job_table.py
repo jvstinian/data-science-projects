@@ -50,6 +50,8 @@ def upgrade():
             "fiscalYearEnd" CHAR(4), 
             state_incorp CHAR(2) NOT NULL, 
             state_incorp_desc VARCHAR(128) NOT NULL, 
+            ein BIGINT, 
+            active BOOLEAN NOT NULL, 
             PRIMARY KEY ("jobId", cik)
     )
         """
@@ -85,6 +87,11 @@ def upgrade():
         items VARCHAR(64), 
         core_type VARCHAR(32) NOT NULL, 
         size BIGINT, 
+        "isXBRL" BOOLEAN NOT NULL, 
+        "isInlineXBRL" BOOLEAN NOT NULL, 
+        "isXBRLNumeric" BOOLEAN, 
+        "primaryDocument" VARCHAR(128) NOT NULL, 
+        "primaryDocDescription" VARCHAR(128) NOT NULL, 
         PRIMARY KEY (cik, "accessionNumber"),
         CONSTRAINT filings_cik_fkey FOREIGN KEY(cik) REFERENCES companies (cik)
     );
