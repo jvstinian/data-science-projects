@@ -1,11 +1,17 @@
-from sqlalchemy import Column, Text, String, Numeric, Integer, BigInteger, Date, DateTime, func, ForeignKey, ForeignKeyConstraint
-from sqlalchemy.types import ARRAY, CHAR
+from sec_edgar.config import ENVIRONMENT
+from sec_edgar.logs import get_level_from_environment, setup_logging, get_logger
+from sqlalchemy import Column, String, Boolean, Integer, BigInteger, Date, DateTime, func, ForeignKey, ForeignKeyConstraint
+from sqlalchemy.types import CHAR
 from sqlalchemy.dialects.postgresql import UUID
 from sec_edgar.dto.base import Base
 from sec_edgar.dto.SECEdgarCompany import SECEdgarCompany
 
 import uuid
 
+
+logger = get_logger("sec-edgar-dto-filing")
+
+setup_logging(level=get_level_from_environment(ENVIRONMENT))
 
 class SECEdgarFiling(Base):
     __tablename__ = "filings"
@@ -15,45 +21,31 @@ class SECEdgarFiling(Base):
 
     # NOTE (JS): I've found an instance of an accession number for two ciks.
     #            For this reason I've added cik to the primary key.
-    cik = Column(BigInteger, primary_key=True)
-
-    accessionNumber    = Column(CHAR(20)  , primary_key=True)
-    filingDate         = Column(Date      , nullable=False)
-    reportDate         = Column(Date      , nullable=True)
-    acceptanceDateTime = Column(DateTime  , nullable=False)
-    act                = Column(String(16), nullable=True)
-    form               = Column(String(32), nullable=False)
-    fileNumber         = Column(String(12) , nullable=True)
-    filmNumber         = Column(BigInteger, nullable=True)
-    items              = Column(String(64), nullable=True)
-    core_type          = Column(String(32), nullable=False)
-    size               = Column(BigInteger, nullable=True)
+    cik                   = Column(BigInteger , primary_key=True)
+    accessionNumber       = Column(CHAR(20)   , primary_key=True)
+    filingDate            = Column(Date       , nullable=False)
+    reportDate            = Column(Date       , nullable=True)
+    acceptanceDateTime    = Column(DateTime   , nullable=False)
+    act                   = Column(String(16) , nullable=True)
+    form                  = Column(String(32) , nullable=False)
+    fileNumber            = Column(String(12) , nullable=True)
+    filmNumber            = Column(BigInteger , nullable=True)
+    items                 = Column(String(64) , nullable=True)
+    core_type             = Column(String(32) , nullable=False)
+    size                  = Column(BigInteger , nullable=True)
+    isXBRL                = Column(Boolean    , nullable=False)
+    isInlineXBRL          = Column(Boolean    , nullable=False)
+    isXBRLNumeric         = Column(Boolean    , nullable=True)
+    primaryDocument       = Column(String(128), nullable=False)
+    primaryDocDescription = Column(String(128), nullable=False)
 
     __table_args__ = (
         ForeignKeyConstraint(
             ["cik"],
-            ["company_attributes.cik"],
+            ["companies.cik"],
             name="filings_cik_fkey"
         ),
     )
-
-    # isXBRL                     int64
-    # isInlineXBRL               int64
-    # isXBRLNumeric            float64
-    # primaryDocument              str
-    # primaryDocDescription        str
-
-    #     accessionNumber    filingDate    reportDate    acceptanceDateTime    act    form    fileNumber    filmNumber    items    core_type    size    isXBRL    isInlineXBRL    isXBRLNumeric    primaryDocument    primaryDocDescription
-    # 0    0001921094-26-001121    2026-10-29        2026-10-29T20:17:01.000Z    33    144    001-37580    261502049        144    6056    0    0    0.0    xsl144X01/primary_doc.xml    
-    # 1    0001652044-26-000084    2026-10-29    2026-09-30    2026-10-29T00:29:06.000Z    34    10-Q    001-37580    261497085        XBRL    15294960    1    1    1.0    goog-20260930.htm    10-Q
-    # 2    0001652044-26-000080    2026-10-28    2026-10-28    2026-10-28T20:01:33.000Z    34    8-K    001-37580    261495664    2.02,9.01    XBRL    814625    1    1    0.0    goog-20261028.htm    8-K
-    # 3    0001193125-26-434846    2026-10-27    2026-10-25    2026-10-28T01:35:07.000Z        4                4    31554    0    0    0.0    xslF345X06/ownership.xml    4
-    # 4    0001193125-26-434841    2026-10-27    2026-10-25    2026-10-28T01:32:36.000Z        4                4    11218    0    0    0.0    xslF345X06/ownership.xml    4
-    
-    # counties = Column(Text, default=None)
-    # femaCommunity = Column(ARRAY(Text), default=[])
-    # designFrequency = Column(Numeric, default=None)
-
 
     def __repr__(self):
         return (
@@ -93,11 +85,11 @@ class SECEdgarFiling(Base):
             "items",
             "core_type",
             "size",
-            # "isXBRL",
-            # "isInlineXBRL",
-            # "isXBRLNumeric",
-            # "primaryDocument",
-            # "primaryDocDescription"
+            "isXBRL",
+            "isInlineXBRL",
+            "isXBRLNumeric",
+            "primaryDocument",
+            "primaryDocDescription"
         ]
         zippedfilings = zip(
             *[recentfilings[fld] for fld in filing_fields]
@@ -108,13 +100,23 @@ class SECEdgarFiling(Base):
         for d in adjfilings:
             if d["reportDate"] == "":
                 d["reportDate"] = None
+
             for k in ["filmNumber", "items", "size"]:
                 if d[k] == "":
                     d[k] = None
+
+            if d["isXBRLNumeric"] == "":
+                d["isXBRLNumeric"] = None
+            else:
+                d["isXBRLNumeric"] = bool(d["isXBRLNumeric"])
+
+            for k in ["isXBRL", "isInlineXBRL"]:
+                # We coerce from the integer value to boolean
+                d[k] = bool(d[k])
+
             if len(d["fileNumber"]) > 10:
-                # TODO: address or properly log
                 fileNumber = d["fileNumber"]
-                print(f"Got file number {fileNumber} of length {len(fileNumber)}")
+                logger.error(f"Got file number {fileNumber} of length {len(fileNumber)} which exceeds length 10")
 
         filings = [
             cls(
