@@ -31,17 +31,20 @@ class SECEdgarReportedValuesStock(Base):
         ),
     )
 
-    # def __repr__(self):
-    #     return (
-    #         "<SECEdgarReportedValuesStock("
-    #         f"jobId='{self.jobId}',"
-    #         f"createdAt='{self.createdAt}',"
-    #         f"cik='{self.cik}',"
-    #         f"accn='{self.accn}',"
-    #         f"fy='{self.fy}',"
-    #         f"fp='{self.fp}'"
-    #         ")>"
-    #     )
+    def __repr__(self):
+        return (
+            "<SECEdgarReportedValuesStock("
+            f"jobId='{self.jobId}',"
+            f"createdAt='{self.createdAt}',"
+            f"cik='{self.cik}',"
+            f"accn='{self.accn}',"
+            f"report_id='{self.report_id}',"
+            f"metric_id='{self.metric_id}',"
+            f"unit_id='{self.unit_id}',"
+            f"end='{self.end}',"
+            f"val='{self.val}'"
+            ")>"
+        )
 
     @classmethod
     def from_dict(cls, job_id: uuid.UUID, cik: int, report_id: int, metric_id: int, unit_id: int, valinfo: dict):
