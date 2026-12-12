@@ -1,5 +1,23 @@
+from sec_edgar.config import ENVIRONMENT
+from sec_edgar.logs import get_level_from_environment, setup_logging, get_logger
+from sec_edgar.dto.SECEdgarCompany import SECEdgarCompany
+from sec_edgar.dto.SECEdgarCompanyAttributes import SECEdgarCompanyAttributes
+from sec_edgar.dto.SECEdgarFiling import SECEdgarFiling
+from sec_edgar.dto.SECEdgarTicker import SECEdgarTicker
+from sec_edgar.writer.SECEdgarJobIdWriter import createNewDataVersionId
 
-def processCompanySubmissions(session, ciks: set):
+import uuid
+import zipfile
+import json
+import re
+from collections import defaultdict
+
+
+logger = get_logger("sec-edgar-transform-submissions")
+
+setup_logging(level=get_level_from_environment(ENVIRONMENT))
+
+def processCompanySubmissions(session, filename: str, ciks: set[int] | None) -> tuple[uuid.UUID, list[str]]:
     job_id = createNewDataVersionId(session)
 
     prev_company_attributes = session.query(SECEdgarCompanyAttributes).all()
@@ -8,6 +26,7 @@ def processCompanySubmissions(session, ciks: set):
 
     accn_nos = session.query(SECEdgarFiling.accessionNumber).all()
     prev_accn_nos = [ accn_no_tuple[0] for accn_no_tuple in accn_nos ]
+    # TODO
     # if USE_MOCK_INVENTORY_READ:
     #     system_types_list = mockReadUSACESystemTypes(job_id)
     # else:
@@ -39,7 +58,7 @@ def processCompanySubmissions(session, ciks: set):
             cik_match = re.fullmatch(r"CIK(\d{10,})\.json", company_filename)
             if cik_match:
                 cik = int(cik_match.group(1).lstrip("0"))
-                if cik not in ciks:
+                if ciks is not None and (cik not in ciks):
                     continue
 
                 additional_files = []
@@ -117,6 +136,5 @@ def processCompanySubmissions(session, ciks: set):
 
     new_accn_nos = [ rec.accessionNumber for rec in filing_records ]
 
-    return jobId, new_accn_nos
-
+    return job_id, new_accn_nos
 

@@ -1,6 +1,23 @@
+from sec_edgar.config import ENVIRONMENT
+from sec_edgar.logs import get_level_from_environment, setup_logging, get_logger
+from sec_edgar.dto.SECEdgarMetric import SECEdgarMetric
+from sec_edgar.dto.SECEdgarReportPrefix import SECEdgarReportPrefix
+from sec_edgar.dto.SECEdgarUnit import SECEdgarUnit
+from sec_edgar.dto.SECEdgarPeriodicFilingInfo import SECEdgarPeriodicFilingInfo
+from sec_edgar.dto.SECEdgarReportedValuesStock import SECEdgarReportedValuesStock
+from sec_edgar.dto.SECEdgarReportedValuesFlow import SECEdgarReportedValuesFlow
+
+import uuid
+import zipfile
+import json
+import re
 
 
-def preprocessFieldIds(session):
+logger = get_logger("sec-edgar-transform-companyfacts")
+
+setup_logging(level=get_level_from_environment(ENVIRONMENT))
+
+def preprocessFieldIds(session, job_id: uuid.UUID, factsfilename: str, ciks: set[int] | None):
         # TODO: We need to exit early or something similar to the following in the future
         # if ((len(company_attributes) == 0) and (len(filing_records) == 0)):
         #     return []
@@ -21,6 +38,15 @@ def preprocessFieldIds(session):
 
         with zipfile.ZipFile(factsfilename, "r") as z:
             for company_filename in z.namelist():
+                cik_match = re.fullmatch(r"CIK(\d{10,})\.json", company_filename)
+                if cik_match:
+                    cik = int(cik_match.group(1).lstrip("0"))
+                    if ciks is not None and (cik not in ciks):
+                        print(f"CIK {cik} not in list of CIKs for processing, skipping...")
+                        continue
+                else:
+                    continue
+
                 with z.open(company_filename) as company_fh:
                     company_data = json.load(company_fh)
                     for reportprefix in company_data["facts"]:
@@ -77,7 +103,7 @@ def preprocessFieldIds(session):
         # updated_units_map = { rec.unit: rec.unit_id for rec in updated_units }
 
 
-def processCompanyFacts(session, ciks: set):
+def processCompanyFacts(session, job_id: uuid.UUID, factsfilename: str, new_accn_nos: list[str], ciks: set[int] | None):
     updated_metrics = session.query(SECEdgarMetric).all()
     updated_metric_map = { rec.metric: rec.metric_id for rec in updated_metrics }
 
@@ -93,86 +119,80 @@ def processCompanyFacts(session, ciks: set):
     report_values_stock = []
     report_values_flow = []
 
-    try:
-        with zipfile.ZipFile(factsfilename, "r") as z:
-            for company_filename in z.namelist():
-                cik_match = re.fullmatch(r"CIK(\d{10,})\.json", company_filename)
-                if cik_match:
-                    cik = int(cik_match.group(1).lstrip("0"))
-                    if cik not in ciks:
-                        continue
+    with zipfile.ZipFile(factsfilename, "r") as z:
+        for company_filename in z.namelist():
+            cik_match = re.fullmatch(r"CIK(\d{10,})\.json", company_filename)
+            if cik_match:
+                cik = int(cik_match.group(1).lstrip("0"))
+                if ciks is not None and (cik not in ciks):
+                    print(f"CIK {cik} not in list of CIKs for processing, skipping...")
+                    continue
 
-                    with z.open(company_filename) as company_fh:
-                        company_data = json.load(company_fh)
-                        for reportprefix in company_data["facts"]:
-                            report_id = updated_report_prefixes_map[reportprefix]
-                            for metric in company_data["facts"][reportprefix]:
-                                metric_id = updated_metric_map[metric]
-                                for unit in company_data["facts"][reportprefix][metric]["units"]:
-                                    unit_id = updated_units_map[unit]
-                                    for valrec in company_data["facts"][reportprefix][metric]["units"][unit]:
-                                        if valrec["accn"] in new_accn_nos:
-                                            if (
-                                                    (valrec["accn"] not in new_periodic_accn_nos) and
-                                                    (valrec["fy"] is not None) and
-                                                    (valrec["fp"] is not None)
-                                            ):
-                                                pfinfo = { k: valrec[k] for k in [
-                                                        "accn", "form", "filed", "fy", "fp"
-                                                    ]
-                                                }
-                                                periodic_filing_info.append(
-                                                    SECEdgarPeriodicFilingInfo.from_dict(
-                                                        job_id=job_id,
-                                                        cik=cik,
-                                                        pfinfo=pfinfo
-                                                    )
+                with z.open(company_filename) as company_fh:
+                    company_data = json.load(company_fh)
+                    for reportprefix in company_data["facts"]:
+                        report_id = updated_report_prefixes_map[reportprefix]
+                        for metric in company_data["facts"][reportprefix]:
+                            metric_id = updated_metric_map[metric]
+                            for unit in company_data["facts"][reportprefix][metric]["units"]:
+                                unit_id = updated_units_map[unit]
+                                for valrec in company_data["facts"][reportprefix][metric]["units"][unit]:
+                                    if valrec["accn"] in new_accn_nos:
+                                        if (
+                                                (valrec["accn"] not in new_periodic_accn_nos) and
+                                                (valrec["fy"] is not None) and
+                                                (valrec["fp"] is not None)
+                                        ):
+                                            pfinfo = { k: valrec[k] for k in [
+                                                    "accn", "form", "filed", "fy", "fp"
+                                                ]
+                                            }
+                                            periodic_filing_info.append(
+                                                SECEdgarPeriodicFilingInfo.from_dict(
+                                                    job_id=job_id,
+                                                    cik=cik,
+                                                    pfinfo=pfinfo
                                                 )
-                                                # To avoid repeated records
-                                                new_periodic_accn_nos.add(valrec["accn"])
-                                            if "start" in valrec and (valrec["start"] is not None):
-                                                valinfo = { k: valrec[k] for k in [
-                                                        "accn", "start", "end", "val"
-                                                    ]
-                                                }
-                                                report_values_flow.append(
-                                                    SECEdgarReportedValuesFlow.from_dict(
-                                                        job_id=job_id,
-                                                        cik=cik,
-                                                        report_id=report_id,
-                                                        metric_id=metric_id,
-                                                        unit_id=unit_id,
-                                                        valinfo=valinfo
-                                                    )
+                                            )
+                                            # To avoid repeated records
+                                            new_periodic_accn_nos.add(valrec["accn"])
+                                        if "start" in valrec and (valrec["start"] is not None):
+                                            valinfo = { k: valrec[k] for k in [
+                                                    "accn", "start", "end", "val"
+                                                ]
+                                            }
+                                            report_values_flow.append(
+                                                SECEdgarReportedValuesFlow.from_dict(
+                                                    job_id=job_id,
+                                                    cik=cik,
+                                                    report_id=report_id,
+                                                    metric_id=metric_id,
+                                                    unit_id=unit_id,
+                                                    valinfo=valinfo
                                                 )
-                                            else:
-                                                valinfo = { k: valrec[k] for k in [
-                                                        "accn", "end", "val"
-                                                    ]
-                                                }
-                                                report_values_stock.append(
-                                                    SECEdgarReportedValuesStock.from_dict(
-                                                        job_id=job_id,
-                                                        cik=cik,
-                                                        report_id=report_id,
-                                                        metric_id=metric_id,
-                                                        unit_id=unit_id,
-                                                        valinfo=valinfo
-                                                    )
+                                            )
+                                        else:
+                                            valinfo = { k: valrec[k] for k in [
+                                                    "accn", "end", "val"
+                                                ]
+                                            }
+                                            report_values_stock.append(
+                                                SECEdgarReportedValuesStock.from_dict(
+                                                    job_id=job_id,
+                                                    cik=cik,
+                                                    report_id=report_id,
+                                                    metric_id=metric_id,
+                                                    unit_id=unit_id,
+                                                    valinfo=valinfo
                                                 )
+                                            )
 
-        logger.info(f"Found {len(periodic_filing_info)} new periodic filing information records")
-        session.add_all(periodic_filing_info)
+    logger.info(f"Found {len(periodic_filing_info)} new periodic filing information records")
+    session.add_all(periodic_filing_info)
 
-        logger.info(f"Found {len(report_values_stock)} new stock records")
-        session.add_all(report_values_stock)
+    logger.info(f"Found {len(report_values_stock)} new stock records")
+    session.add_all(report_values_stock)
 
-        logger.info(f"Found {len(report_values_flow)} new flow records")
-        session.add_all(report_values_flow)
-        session.flush()
-    except Exception as ex:
-        session.rollback()
-        raise(ex)
-    else:
-        session.commit()
-    
+    logger.info(f"Found {len(report_values_flow)} new flow records")
+    session.add_all(report_values_flow)
+    # session.flush()
