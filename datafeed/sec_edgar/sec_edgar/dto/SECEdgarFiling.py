@@ -28,10 +28,10 @@ class SECEdgarFiling(Base):
     acceptanceDateTime    = Column(DateTime   , nullable=False)
     act                   = Column(String(16) , nullable=True)
     form                  = Column(String(32) , nullable=False)
-    fileNumber            = Column(String(12) , nullable=True)
-    filmNumber            = Column(BigInteger , nullable=True)
+    fileNumber            = Column(String(256), nullable=True)
+    filmNumber            = Column(String(32) , nullable=True)
     items                 = Column(String(64) , nullable=True)
-    core_type             = Column(String(32) , nullable=False)
+    core_type             = Column(String(32) , nullable=True)
     size                  = Column(BigInteger , nullable=True)
     isXBRL                = Column(Boolean    , nullable=False)
     isInlineXBRL          = Column(Boolean    , nullable=False)
@@ -101,9 +101,18 @@ class SECEdgarFiling(Base):
             if d["reportDate"] == "":
                 d["reportDate"] = None
 
-            for k in ["filmNumber", "items", "size"]:
-                if d[k] == "":
-                    d[k] = None
+            # if k in ["items", "filmNumber"]:
+            #     if d[k] == "":
+            #         d[k] = None
+
+            if d["size"] == "":
+                d["size"] = None
+            # else:
+            #     try:
+            #         d[k] = int(d[k])
+            #     except (ValueError, TypeError):
+            #         logger.error(f"For CIK {cik}, the value {d[k]} for key {k} is not an integer")
+            #         d[k] = None
 
             if d["isXBRLNumeric"] == "":
                 d["isXBRLNumeric"] = None
@@ -114,9 +123,9 @@ class SECEdgarFiling(Base):
                 # We coerce from the integer value to boolean
                 d[k] = bool(d[k])
 
-            if len(d["fileNumber"]) > 10:
+            if len(d["fileNumber"]) > 32:
                 fileNumber = d["fileNumber"]
-                logger.error(f"Got file number {fileNumber} of length {len(fileNumber)} which exceeds length 10")
+                logger.error(f"Got file number {fileNumber} of length {len(fileNumber)} which exceeds length 32")
 
         filings = [
             cls(

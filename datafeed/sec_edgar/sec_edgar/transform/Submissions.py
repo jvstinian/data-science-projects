@@ -17,6 +17,15 @@ logger = get_logger("sec-edgar-transform-submissions")
 
 setup_logging(level=get_level_from_environment(ENVIRONMENT))
 
+def getCIKs(filename: str) -> list[int]:
+    ret = []
+    with zipfile.ZipFile(filename, "r") as z:
+        for company_filename in z.namelist():
+            cik_match = re.fullmatch(r"CIK(\d{10,})\.json", company_filename)
+            if cik_match:
+                ret.append(int(cik_match.group(1).lstrip("0")))
+    return ret
+
 def processCompanySubmissions(session, filename: str, ciks: set[int] | None) -> tuple[uuid.UUID, list[str]]:
     job_id = createNewDataVersionId(session)
 
@@ -103,6 +112,8 @@ def processCompanySubmissions(session, filename: str, ciks: set[int] | None) -> 
                     filing_count = additional_file_info["filingCount"]
                     filing_from = additional_file_info["filingFrom"]
                     filing_to = additional_file_info["filingTo"]
+                    # I'm seeing some overlapping accession numbers in the previous submission file
+                    acc_accn_nos = prev_accn_nos + [ filing.accessionNumber for filing in filing_records ]
                     logger.info(f"Processing addition file {additional_filename} with count {filing_count} from {filing_from} to {filing_to}")
                     with z.open(additional_filename) as filing_fh:
                         company_filings = json.load(filing_fh)
@@ -112,9 +123,8 @@ def processCompanySubmissions(session, filename: str, ciks: set[int] | None) -> 
                             recentfilings=company_filings
                         )
                         for filing in more_filing_records:
-                            if filing.accessionNumber not in prev_accn_nos:
+                            if filing.accessionNumber not in acc_accn_nos:
                                 filing_records.append(filing)
-
 
     for cattr in company_attributes:
         companies.append(
