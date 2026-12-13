@@ -157,15 +157,17 @@ def getCIKsFromZipfile(ziphandle) -> list[int]:
             ret.append(int(cik_match.group(1).lstrip("0")))
     return ret
 
-def processCompanySubmissionsFromZipfile(session, submission_ziphandle: str, ciks: set[int]) -> tuple[uuid.UUID, list[str]]:
+def processCompanySubmissionsFromZipfile(session, submission_ziphandle: str, ciks: set[int]) -> tuple[uuid.UUID, dict[int, set[str]]]:
     job_id = createNewDataVersionId(session)
 
     prev_company_attributes = session.query(SECEdgarCompanyAttributes).all()
     logger.debug(f"Found {len(prev_company_attributes)} company attributes records")
     prev_company_attr_ids = [ attr.cik for attr in prev_company_attributes ]
 
-    accn_nos = session.query(SECEdgarFiling.accessionNumber).all()
-    prev_accn_nos = [ accn_no_tuple[0] for accn_no_tuple in accn_nos ]
+    cik_accn_nos = session.query(SECEdgarFiling.cik, SECEdgarFiling.accessionNumber).filter(SECEdgarFiling.cik.in_(ciks)).all()
+    prev_accn_nos_map = defaultdict(set)
+    for accn_no_tuple in cik_accn_nos:
+        prev_accn_nos_map[accn_no_tuple[0]].add(accn_no_tuple[1])
     # TODO
     # if USE_MOCK_INVENTORY_READ:
     #     system_types_list = mockReadUSACESystemTypes(job_id)
@@ -198,12 +200,14 @@ def processCompanySubmissionsFromZipfile(session, submission_ziphandle: str, cik
     for cik in ciks:
         company_filename = f"CIK{cik:010d}.json"
         if company_filename in submission_ziphandle.namelist():
+            prev_accn_nos = prev_accn_nos_map[cik]
+            # print(prev_accn_nos)
             additional_files = []
             with submission_ziphandle.open(company_filename) as company_fh:
                 company_submissions = json.load(company_fh)
                 cattr = SECEdgarCompanyAttributes.from_dict(job_id=job_id, data=company_submissions)
                 # TODO: This should be handled another way
-                cik = cattr.cik
+                # cik = cattr.cik
                 if cattr.cik not in prev_company_attr_ids:
                     company_attributes.append(cattr)
 
@@ -240,7 +244,7 @@ def processCompanySubmissionsFromZipfile(session, submission_ziphandle: str, cik
                 filing_from = additional_file_info["filingFrom"]
                 filing_to = additional_file_info["filingTo"]
                 # I'm seeing some overlapping accession numbers in the previous submission file
-                acc_accn_nos = prev_accn_nos + [ filing.accessionNumber for filing in filing_records ]
+                acc_accn_nos = prev_accn_nos | set([ filing.accessionNumber for filing in filing_records ])
                 logger.info(f"Processing addition file {additional_filename} with count {filing_count} from {filing_from} to {filing_to}")
                 with submission_ziphandle.open(additional_filename) as filing_fh:
                     company_filings = json.load(filing_fh)
@@ -274,7 +278,10 @@ def processCompanySubmissionsFromZipfile(session, submission_ziphandle: str, cik
     session.add_all(filing_records)
     session.flush()
 
-    new_accn_nos = [ rec.accessionNumber for rec in filing_records ]
+    new_accn_nos_map = defaultdict(set)
+    # new_accn_nos = [ rec.accessionNumber for rec in filing_records ]
+    for rec in filing_records:
+        new_accn_nos_map[rec.cik].add(rec.accessionNumber)
 
-    return job_id, new_accn_nos
+    return job_id, new_accn_nos_map
 

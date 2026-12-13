@@ -59,18 +59,18 @@ def batchExtractSECEdgarData(submissions_filename: str, facts_filename: str, cik
  
     with zipfile.ZipFile(submissions_filename, "r") as submissions_ziphandle:
         with zipfile.ZipFile(facts_filename, "r") as facts_ziphandle:
-            ciks_chunks = list(batched(ciks, 50))
+            ciks_chunks = list(batched(ciks, 1000))
             num_chunks = len(ciks_chunks)
             for chunk_idx, ciks_chunk in enumerate(ciks_chunks):
                 logger.info(f"Processing chunk {chunk_idx} of {num_chunks}")
                 local_ciks = set(ciks_chunk)
                 try:
-                    job_id, new_accn_nos = processCompanySubmissionsFromZipfile(session, submissions_ziphandle, local_ciks)
+                    job_id, new_accn_nos_map = processCompanySubmissionsFromZipfile(session, submissions_ziphandle, local_ciks)
                     preprocessFieldIdsFromZipfile(session, job_id, facts_ziphandle, local_ciks)
-                    processCompanyFactsFromZipfile(session, job_id, facts_ziphandle, new_accn_nos, local_ciks)
+                    processCompanyFactsFromZipfile(session, job_id, facts_ziphandle, new_accn_nos_map, local_ciks)
                 except Exception as ex:
                     session.rollback()
-                    raise(ex)
+                    # raise(ex) # keep going
                 else:
                     logger.info(f"Committing updates for CIKs {ciks_chunk[0]} to {ciks_chunk[-1]}")
                     session.commit()
@@ -136,8 +136,8 @@ def main_cli():
 
         if args.batch_ciks:
             all_ciks = getCIKs(submissions_filename)
-            ciks0 = all_ciks[0:min(1500, len(all_ciks))]
-            batchExtractSECEdgarData(submissions_filename, facts_filename, ciks0)
+            # ciks0 = all_ciks[0:min(2000, len(all_ciks))]
+            batchExtractSECEdgarData(submissions_filename, facts_filename, all_ciks)
         else:
             extractSECEdgarData(submissions_filename, facts_filename, ciks)
     else:

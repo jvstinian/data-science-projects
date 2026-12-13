@@ -289,7 +289,7 @@ def preprocessFieldIdsFromZipfile(session, job_id: uuid.UUID, facts_ziphandle, c
         # updated_units_map = { rec.unit: rec.unit_id for rec in updated_units }
 
 
-def processCompanyFactsFromZipfile(session, job_id: uuid.UUID, facts_ziphandle, new_accn_nos: list[str], ciks: set[int]):
+def processCompanyFactsFromZipfile(session, job_id: uuid.UUID, facts_ziphandle, new_accn_nos_map: dict[int, set[str]], ciks: set[int]):
     updated_metrics = session.query(SECEdgarMetric).all()
     updated_metric_map = { rec.metric: rec.metric_id for rec in updated_metrics }
 
@@ -311,6 +311,8 @@ def processCompanyFactsFromZipfile(session, job_id: uuid.UUID, facts_ziphandle, 
             with facts_ziphandle.open(company_filename) as company_fh:
                 company_data = json.load(company_fh)
                 if "facts" in company_data:
+                    logger.info(f"TODO: processing facts for CIK {cik}") # TODO
+                    new_accn_nos: set[str] = new_accn_nos_map[cik]
                     for reportprefix in company_data["facts"]:
                         report_id = updated_report_prefixes_map[reportprefix]
                         for metric in company_data["facts"][reportprefix]:
