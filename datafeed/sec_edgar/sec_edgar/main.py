@@ -1,15 +1,23 @@
 # main.py
 from sqlalchemy.orm import sessionmaker
+import zipfile
 import argparse
 import tempfile
 from pathlib import Path
 import urllib.request
 import shutil
+from itertools import batched
 from sec_edgar.config import ENVIRONMENT, EDGAR_BULK_DATA_URL, EDGAR_XBRL_URL
 from sec_edgar.logs import get_level_from_environment, setup_logging, get_logger
 from sec_edgar.db.session import migrate, engine
-from sec_edgar.transform.Submissions import processCompanySubmissions, getCIKs
-from sec_edgar.transform.CompanyFacts import preprocessFieldIds, processCompanyFacts
+from sec_edgar.transform.Submissions import (
+    processCompanySubmissions, getCIKs,
+    processCompanySubmissionsFromZipfile, getCIKsFromZipfile
+)
+from sec_edgar.transform.CompanyFacts import (
+        preprocessFieldIds, processCompanyFacts,
+        preprocessFieldIdsFromZipfile, processCompanyFactsFromZipfile
+)
 
 
 logger = get_logger("sec-edgar-datafeed")
@@ -25,8 +33,6 @@ def extractSECEdgarData(submissions_filename: str, facts_filename: str, ciks: se
     # rollbak from previous failed sessions
     session.rollback()
  
-    job_id = None # declaration
-
     try:
         job_id, new_accn_nos = processCompanySubmissions(session, submissions_filename, ciks)
         preprocessFieldIds(session, job_id, facts_filename, set(ciks))
@@ -41,6 +47,37 @@ def extractSECEdgarData(submissions_filename: str, facts_filename: str, ciks: se
     session.close()
     
     logger.info("extractSECEdgarData: completed")
+    
+
+def batchExtractSECEdgarData(submissions_filename: str, facts_filename: str, ciks: list[int]):
+    logger.info("batchExtractSECEdgarData: starting")
+
+    Session = sessionmaker(bind=engine)
+    session = Session()
+    # rollbak from previous failed sessions
+    session.rollback()
+ 
+    with zipfile.ZipFile(submissions_filename, "r") as submissions_ziphandle:
+        with zipfile.ZipFile(facts_filename, "r") as facts_ziphandle:
+            ciks_chunks = list(batched(ciks, 50))
+            num_chunks = len(ciks_chunks)
+            for chunk_idx, ciks_chunk in enumerate(ciks_chunks):
+                logger.info(f"Processing chunk {chunk_idx} of {num_chunks}")
+                local_ciks = set(ciks_chunk)
+                try:
+                    job_id, new_accn_nos = processCompanySubmissionsFromZipfile(session, submissions_ziphandle, local_ciks)
+                    preprocessFieldIdsFromZipfile(session, job_id, facts_ziphandle, local_ciks)
+                    processCompanyFactsFromZipfile(session, job_id, facts_ziphandle, new_accn_nos, local_ciks)
+                except Exception as ex:
+                    session.rollback()
+                    raise(ex)
+                else:
+                    logger.info(f"Committing updates for CIKs {ciks_chunk[0]} to {ciks_chunk[-1]}")
+                    session.commit()
+
+    session.close()
+    
+    logger.info("batchExtractSECEdgarData: completed")
     
 
 def main_cli():
@@ -99,8 +136,8 @@ def main_cli():
 
         if args.batch_ciks:
             all_ciks = getCIKs(submissions_filename)
-            ciks0 = set(all_ciks[0:min(500, len(all_ciks))])
-            extractSECEdgarData(submissions_filename, facts_filename, ciks0)
+            ciks0 = all_ciks[0:min(1500, len(all_ciks))]
+            batchExtractSECEdgarData(submissions_filename, facts_filename, ciks0)
         else:
             extractSECEdgarData(submissions_filename, facts_filename, ciks)
     else:
