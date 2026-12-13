@@ -53,7 +53,7 @@ class SECEdgarPeriodicFilingInfo(Base):
         adjpfinfo = deepcopy(pfinfo)
         adjpfinfo["filed"] = date.fromisoformat(pfinfo["filed"])
         adjpfinfo["fy"] = int(pfinfo["fy"])
-        if (adjpfinto["fy"] < -32768) or (adjpfinfo["fy"] > 32767):
+        if (adjpfinfo["fy"] < -32768) or (adjpfinfo["fy"] > 32767):
             fy = adjpfinfo["fy"]
             logger.error(f"Got unexpectedly large fiscal year value {fy}")
 
