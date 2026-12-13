@@ -29,7 +29,7 @@ class SECEdgarFiling(Base):
     act                   = Column(String(16) , nullable=True)
     form                  = Column(String(32) , nullable=False)
     fileNumber            = Column(String(256), nullable=True)
-    filmNumber            = Column(String(32) , nullable=True)
+    filmNumber            = Column(String(256), nullable=True)
     items                 = Column(String(64) , nullable=True)
     core_type             = Column(String(32) , nullable=True)
     size                  = Column(BigInteger , nullable=True)
@@ -123,9 +123,21 @@ class SECEdgarFiling(Base):
                 # We coerce from the integer value to boolean
                 d[k] = bool(d[k])
 
-            if len(d["fileNumber"]) > 32:
+            if len(d["form"]) > 32:
+                form = d["form"]
+                logger.error(f"Got form {form} of length {len(form)} which exceeds length 32")
+
+            if len(d["fileNumber"]) > 256:
                 fileNumber = d["fileNumber"]
-                logger.error(f"Got file number {fileNumber} of length {len(fileNumber)} which exceeds length 32")
+                logger.error(f"Got file number {fileNumber} of length {len(fileNumber)} which exceeds length 256")
+
+            if d["core_type"] is not None and (len(d["core_type"]) > 32):
+                core_type = d["core_type"]
+                logger.error(f"Got core_type {core_type} of length {len(core_type)} which exceeds length 32")
+
+            if d["filmNumber"] is not None and (len(d["filmNumber"]) > 256):
+                filmNumber = d["filmNumber"]
+                logger.error(f"Got filmNumber {filmNumber} of length {len(filmNumber)} which exceeds length 256")
 
         filings = [
             cls(
