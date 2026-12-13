@@ -28,7 +28,7 @@ def upgrade():
         filed DATE NOT NULL, 
         fy SMALLINT, 
         fp VARCHAR(2) NOT NULL, 
-        PRIMARY KEY (accn), 
+        PRIMARY KEY (cik, accn), 
         CONSTRAINT periodic_filing_info_cik_fkey FOREIGN KEY(cik) REFERENCES companies (cik)
     )
         """
@@ -58,7 +58,7 @@ def upgrade():
             unit_id INTEGER NOT NULL, 
             "end" DATE NOT NULL, 
             val BIGINT NOT NULL, 
-            PRIMARY KEY (accn, report_id, metric_id, unit_id, "end"), 
+            PRIMARY KEY (cik, accn, report_id, metric_id, unit_id, "end"), 
             CONSTRAINT reported_values_stock_cik_fkey FOREIGN KEY(cik) REFERENCES companies (cik)
     )
         """
@@ -76,7 +76,7 @@ def upgrade():
             start DATE NOT NULL, 
             "end" DATE NOT NULL, 
             val BIGINT NOT NULL, 
-            PRIMARY KEY (accn, report_id, metric_id, unit_id, start, "end"), 
+            PRIMARY KEY (cik, accn, report_id, metric_id, unit_id, start, "end"), 
             CONSTRAINT reported_values_flow_cik_fkey FOREIGN KEY(cik) REFERENCES companies (cik)
     )
         """
