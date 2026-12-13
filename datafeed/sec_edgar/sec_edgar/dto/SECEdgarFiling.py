@@ -7,6 +7,7 @@ from sec_edgar.dto.base import Base
 from sec_edgar.dto.SECEdgarCompany import SECEdgarCompany
 
 import uuid
+from datetime import date
 
 
 logger = get_logger("sec-edgar-dto-filing")
@@ -29,7 +30,7 @@ class SECEdgarFiling(Base):
     act                   = Column(String(16) , nullable=True)
     form                  = Column(String(32) , nullable=False)
     fileNumber            = Column(String(512), nullable=True)
-    filmNumber            = Column(String(256), nullable=True)
+    filmNumber            = Column(String(512), nullable=True)
     items                 = Column(String(64) , nullable=True)
     core_type             = Column(String(32) , nullable=True)
     size                  = Column(BigInteger , nullable=True)
@@ -98,9 +99,12 @@ class SECEdgarFiling(Base):
             dict(zip(filing_fields, list(zfiling))) for zfiling in zippedfilings
         ]
         for d in adjfilings:
+            d["filingDate"] = date.fromisoformat(d["filingDate"])
+
             if d["reportDate"] == "":
                 d["reportDate"] = None
-
+            else:
+                d["reportDate"] = date.fromisoformat(d["reportDate"])
             # if k in ["items", "filmNumber"]:
             #     if d[k] == "":
             #         d[k] = None
