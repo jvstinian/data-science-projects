@@ -28,7 +28,7 @@ class SECEdgarFiling(Base):
     acceptanceDateTime    = Column(DateTime   , nullable=False)
     act                   = Column(String(16) , nullable=True)
     form                  = Column(String(32) , nullable=False)
-    fileNumber            = Column(String(256), nullable=True)
+    fileNumber            = Column(String(512), nullable=True)
     filmNumber            = Column(String(256), nullable=True)
     items                 = Column(String(64) , nullable=True)
     core_type             = Column(String(32) , nullable=True)

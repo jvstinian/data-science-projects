@@ -82,7 +82,7 @@ def upgrade():
         "acceptanceDateTime" TIMESTAMP WITHOUT TIME ZONE NOT NULL, 
         act VARCHAR(16) NOT NULL, 
         form VARCHAR(32) NOT NULL, 
-        "fileNumber" VARCHAR(256),
+        "fileNumber" VARCHAR(512),
         "filmNumber" VARCHAR(256),
         items VARCHAR(64), 
         core_type VARCHAR(32),
