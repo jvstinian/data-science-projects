@@ -68,12 +68,18 @@ def batchExtractSECEdgarData(submissions_filename: str, facts_filename: str, cik
                     job_id, new_accn_nos_map = processCompanySubmissionsFromZipfile(session, submissions_ziphandle, local_ciks)
                     preprocessFieldIdsFromZipfile(session, job_id, facts_ziphandle, local_ciks)
                     processCompanyFactsFromZipfile(session, job_id, facts_ziphandle, new_accn_nos_map, local_ciks)
+                    logger.info(f"Committing updates for CIKs {ciks_chunk[0]} to {ciks_chunk[-1]}")
                 except Exception as ex:
+                    logger.error(f"Caught error while processing records: {ex}")
                     session.rollback()
                     # raise(ex) # keep going
                 else:
-                    logger.info(f"Committing updates for CIKs {ciks_chunk[0]} to {ciks_chunk[-1]}")
-                    session.commit()
+                    try:
+                        session.commit()
+                    except Exception as ex:
+                        logger.error(f"Caught error during commit: {ex}")
+                        logger.error("Rolling back")
+                        session.rollback()
 
     session.close()
     
@@ -135,7 +141,7 @@ def main_cli():
         facts_filename = args.companyfacts_file[0]
 
         if args.batch_ciks:
-            all_ciks = getCIKs(submissions_filename)
+            all_ciks = getCIKs(submissions_filename) if ciks is None else list(ciks)
             # ciks0 = all_ciks[0:min(2000, len(all_ciks))]
             batchExtractSECEdgarData(submissions_filename, facts_filename, all_ciks)
         else:
