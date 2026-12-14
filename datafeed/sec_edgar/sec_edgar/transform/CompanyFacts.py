@@ -311,7 +311,7 @@ def processCompanyFactsFromZipfile(session, job_id: uuid.UUID, facts_ziphandle, 
             with facts_ziphandle.open(company_filename) as company_fh:
                 company_data = json.load(company_fh)
                 if "facts" in company_data:
-                    logger.info(f"TODO: processing facts for CIK {cik}") # TODO
+                    # logger.info(f"TODO: processing facts for CIK {cik}") # TODO
                     new_accn_nos: set[str] = new_accn_nos_map[cik]
                     for reportprefix in company_data["facts"]:
                         report_id = updated_report_prefixes_map[reportprefix]

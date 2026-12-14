@@ -63,9 +63,9 @@ def batchExtractSECEdgarData(submissions_filename: str, facts_filename: str, cik
             logger.info("TODO - getting CIKs that only appear in the submissions file")
             sbmsn_ciks = getCIKsFromZipfile(submissions_ziphandle)
             facts_ciks = getCIKsFromZipfile(facts_ziphandle)
-            ciks = list(set(ciks) & set(facts_ciks))
+            ciks1 = list(set(ciks) & set(facts_ciks))
             # End of TODO
-            ciks_chunks = list(batched(ciks, 250))
+            ciks_chunks = list(batched(ciks1, 250))
             num_chunks = len(ciks_chunks)
             for chunk_idx, ciks_chunk in enumerate(ciks_chunks):
                 logger.info(f"Processing chunk {chunk_idx} of {num_chunks}")
@@ -77,6 +77,7 @@ def batchExtractSECEdgarData(submissions_filename: str, facts_filename: str, cik
                     logger.info(f"Committing updates for CIKs {ciks_chunk[0]} to {ciks_chunk[-1]}")
                 except Exception as ex:
                     logger.error(f"Caught error while processing records: {ex}")
+                    logger.error("Rolling back")
                     session.rollback()
                     # raise(ex) # keep going
                 else:
@@ -87,8 +88,8 @@ def batchExtractSECEdgarData(submissions_filename: str, facts_filename: str, cik
                         logger.error("Rolling back")
                         session.rollback()
             
-            ciks = list(set(ciks) & (set(sbmsn_ciks) - set(facts_ciks)))
-            ciks_chunks = list(batched(ciks, 5000))
+            ciks2 = list(set(ciks) & (set(sbmsn_ciks) - set(facts_ciks)))
+            ciks_chunks = list(batched(ciks2, 5000))
             num_chunks = len(ciks_chunks)
             for chunk_idx, ciks_chunk in enumerate(ciks_chunks):
                 logger.info(f"Processing chunk {chunk_idx} of {num_chunks}")
@@ -100,6 +101,7 @@ def batchExtractSECEdgarData(submissions_filename: str, facts_filename: str, cik
                     logger.info(f"Committing updates for CIKs {ciks_chunk[0]} to {ciks_chunk[-1]}")
                 except Exception as ex:
                     logger.error(f"Caught error while processing records: {ex}")
+                    logger.error("Rolling back")
                     session.rollback()
                     # raise(ex) # keep going
                 else:
