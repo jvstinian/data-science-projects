@@ -253,7 +253,7 @@ def processCompanySubmissionsFromZipfile(session, submission_ziphandle: str, cik
                     # that some filings submitted on the last observed filing date were not included
                     # in the previously downloaded data set.
                     if (last_obs_filing_date is not None and (filing.filingDate < last_obs_filing_date)):
-                        logger.info(f"TODO - truncating submission processing based on observed filing dates")
+                        # logger.info(f"TODO - truncating submission processing based on observed filing dates")
                         break
                     
                     # NOTE (JS): Since we've added the last_observed_filing_date logic, it is probably
