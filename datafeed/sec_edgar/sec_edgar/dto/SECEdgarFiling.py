@@ -131,17 +131,21 @@ class SECEdgarFiling(Base):
                 form = d["form"]
                 logger.error(f"Got form {form} of length {len(form)} which exceeds length 32")
 
-            if len(d["fileNumber"]) > 256:
+            if len(d["fileNumber"]) > 512:
                 fileNumber = d["fileNumber"]
-                logger.error(f"Got file number {fileNumber} of length {len(fileNumber)} which exceeds length 256")
+                logger.error(f"Got file number {fileNumber} of length {len(fileNumber)} which exceeds length 512")
 
             if d["core_type"] is not None and (len(d["core_type"]) > 32):
                 core_type = d["core_type"]
                 logger.error(f"Got core_type {core_type} of length {len(core_type)} which exceeds length 32")
 
-            if d["filmNumber"] is not None and (len(d["filmNumber"]) > 256):
+            if d["filmNumber"] is not None and (len(d["filmNumber"]) > 512):
                 filmNumber = d["filmNumber"]
-                logger.error(f"Got filmNumber {filmNumber} of length {len(filmNumber)} which exceeds length 256")
+                logger.error(f"Got filmNumber {filmNumber} of length {len(filmNumber)} which exceeds length 512")
+
+            if d["items"] is not None and (len(d["items"]) > 64):
+                items = d["items"]
+                logger.error(f"Got items {items} of length {len(items)} which exceeds length 64")
 
         filings = [
             cls(
