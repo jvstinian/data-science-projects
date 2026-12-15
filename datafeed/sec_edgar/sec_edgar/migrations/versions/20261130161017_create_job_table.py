@@ -42,7 +42,7 @@ def upgrade():
             "entityType" VARCHAR(32) NOT NULL, 
             sic SMALLINT, 
             "sicDescription" VARCHAR(256) NOT NULL, 
-            "ownerOrg" VARCHAR(32) NOT NULL, 
+            "ownerOrg" VARCHAR(64), 
             insdr_trans_owner BOOLEAN NOT NULL, 
             insdr_trans_issuer BOOLEAN NOT NULL, 
             name VARCHAR(256) NOT NULL, 
@@ -50,6 +50,8 @@ def upgrade():
             "fiscalYearEnd" CHAR(4), 
             state_incorp CHAR(2) NOT NULL, 
             state_incorp_desc VARCHAR(128) NOT NULL, 
+            ein VARCHAR(16), 
+            active BOOLEAN NOT NULL, 
             PRIMARY KEY ("jobId", cik)
     )
         """
@@ -80,11 +82,16 @@ def upgrade():
         "acceptanceDateTime" TIMESTAMP WITHOUT TIME ZONE NOT NULL, 
         act VARCHAR(16) NOT NULL, 
         form VARCHAR(32) NOT NULL, 
-        "fileNumber" VARCHAR(12), 
-        "filmNumber" BIGINT, 
+        "fileNumber" VARCHAR(512),
+        "filmNumber" VARCHAR(256),
         items VARCHAR(64), 
-        core_type VARCHAR(32) NOT NULL, 
+        core_type VARCHAR(32),
         size BIGINT, 
+        "isXBRL" BOOLEAN NOT NULL, 
+        "isInlineXBRL" BOOLEAN NOT NULL, 
+        "isXBRLNumeric" BOOLEAN, 
+        "primaryDocument" VARCHAR(128) NOT NULL, 
+        "primaryDocDescription" VARCHAR(128) NOT NULL, 
         PRIMARY KEY (cik, "accessionNumber"),
         CONSTRAINT filings_cik_fkey FOREIGN KEY(cik) REFERENCES companies (cik)
     );
