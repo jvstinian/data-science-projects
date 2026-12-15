@@ -55,7 +55,8 @@ class SECEdgarPeriodicFilingInfo(Base):
         adjpfinfo["fy"] = int(pfinfo["fy"])
         if (adjpfinfo["fy"] < -32768) or (adjpfinfo["fy"] > 32767):
             fy = adjpfinfo["fy"]
-            logger.error(f"Got unexpectedly large fiscal year value {fy}")
+            logger.error(f"Got unexpectedly large fiscal year value {fy}, setting to -9999")
+            adjpfinfo["fy"] = -9999
 
         return cls(
             jobId=job_id,

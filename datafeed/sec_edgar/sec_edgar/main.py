@@ -59,7 +59,13 @@ def batchExtractSECEdgarData(submissions_filename: str, facts_filename: str, cik
  
     with zipfile.ZipFile(submissions_filename, "r") as submissions_ziphandle:
         with zipfile.ZipFile(facts_filename, "r") as facts_ziphandle:
-            ciks_chunks = list(batched(ciks, 1000))
+            # TODO Overwriting ciks.  Experimenting with the CIKs that only appear in the submissions file.
+            logger.info("TODO - getting CIKs that only appear in the submissions file")
+            sbmsn_ciks = getCIKsFromZipfile(submissions_ziphandle)
+            facts_ciks = getCIKsFromZipfile(facts_ziphandle)
+            ciks1 = list(set(ciks) & set(facts_ciks))
+            # End of TODO
+            ciks_chunks = list(batched(ciks1, 5000))  # TODO: Revert to 250
             num_chunks = len(ciks_chunks)
             for chunk_idx, ciks_chunk in enumerate(ciks_chunks):
                 logger.info(f"Processing chunk {chunk_idx} of {num_chunks}")
@@ -71,6 +77,7 @@ def batchExtractSECEdgarData(submissions_filename: str, facts_filename: str, cik
                     logger.info(f"Committing updates for CIKs {ciks_chunk[0]} to {ciks_chunk[-1]}")
                 except Exception as ex:
                     logger.error(f"Caught error while processing records: {ex}")
+                    logger.error("Rolling back")
                     session.rollback()
                     # raise(ex) # keep going
                 else:
@@ -80,6 +87,31 @@ def batchExtractSECEdgarData(submissions_filename: str, facts_filename: str, cik
                         logger.error(f"Caught error during commit: {ex}")
                         logger.error("Rolling back")
                         session.rollback()
+            
+            ciks2 = list(set(ciks) & (set(sbmsn_ciks) - set(facts_ciks)))
+            ciks_chunks = list(batched(ciks2, 20000))
+            num_chunks = len(ciks_chunks)
+            for chunk_idx, ciks_chunk in enumerate(ciks_chunks):
+                logger.info(f"Processing chunk {chunk_idx} of {num_chunks}")
+                local_ciks = set(ciks_chunk)
+                try:
+                    _, _ = processCompanySubmissionsFromZipfile(session, submissions_ziphandle, local_ciks)
+                    # preprocessFieldIdsFromZipfile(session, job_id, facts_ziphandle, local_ciks)
+                    # processCompanyFactsFromZipfile(session, job_id, facts_ziphandle, new_accn_nos_map, local_ciks)
+                    logger.info(f"Committing updates for CIKs {ciks_chunk[0]} to {ciks_chunk[-1]}")
+                except Exception as ex:
+                    logger.error(f"Caught error while processing records: {ex}")
+                    logger.error("Rolling back")
+                    session.rollback()
+                    # raise(ex) # keep going
+                else:
+                    try:
+                        session.commit()
+                    except Exception as ex:
+                        logger.error(f"Caught error during commit: {ex}")
+                        logger.error("Rolling back")
+                        session.rollback()
+            
 
     session.close()
     

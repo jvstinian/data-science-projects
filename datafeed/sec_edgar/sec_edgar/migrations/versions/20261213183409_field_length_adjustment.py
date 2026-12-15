@@ -20,6 +20,7 @@ def upgrade():
     op.execute(
         """
     ALTER TABLE filings ALTER COLUMN "filmNumber" TYPE VARCHAR(512);
+    ALTER TABLE filings ALTER COLUMN items TYPE VARCHAR(128);
         """
     )
 
