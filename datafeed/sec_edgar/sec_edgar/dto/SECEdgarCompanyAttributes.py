@@ -23,17 +23,17 @@ class SECEdgarCompanyAttributes(Base):
     entityType         = Column(String(32)  , nullable=False)
     sic                = Column(SmallInteger, nullable=True)
     sicDescription     = Column(String(256) , nullable=False)
-    ownerOrg           = Column(String(32)  , nullable=False)
+    ownerOrg           = Column(String(64)  , nullable=True)
     insdr_trans_owner  = Column(Boolean     , nullable=False)
     insdr_trans_issuer = Column(Boolean     , nullable=False)
     name               = Column(String(256) , nullable=False)
 
     category           = Column(String(256) , nullable=False)
     fiscalYearEnd      = Column(CHAR(4)     , nullable=True)
-    
+ 
     state_incorp       = Column(CHAR(2)     , nullable=False)
     state_incorp_desc  = Column(String(128) , nullable=False)
-    ein                = Column(BigInteger  , nullable=True)
+    ein                = Column(String(16)  , nullable=True)
 
     active             = Column(Boolean     , default=True, nullable=False)
 
@@ -89,7 +89,7 @@ class SECEdgarCompanyAttributes(Base):
         adj_data = { k: data[key_map[k]] for k in key_map }
 
         adj_data["cik"] = int(data["cik"].lstrip("0"))
-        adj_data["ein"] = int(data["ein"])
+        # adj_data["ein"] = int(data["ein"]) if data["ein"] != "" else None
         adj_data["sic"] = int(data["sic"]) if data["sic"] != "" else None
 
         return cls(jobId=job_id, **adj_data)
