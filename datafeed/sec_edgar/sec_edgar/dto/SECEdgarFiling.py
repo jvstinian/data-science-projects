@@ -31,7 +31,7 @@ class SECEdgarFiling(Base):
     form                  = Column(String(32) , nullable=False)
     fileNumber            = Column(String(512), nullable=True)
     filmNumber            = Column(String(512), nullable=True)
-    items                 = Column(String(64) , nullable=True)
+    items                 = Column(String(128), nullable=True)
     core_type             = Column(String(32) , nullable=True)
     size                  = Column(BigInteger , nullable=True)
     isXBRL                = Column(Boolean    , nullable=False)
@@ -143,9 +143,9 @@ class SECEdgarFiling(Base):
                 filmNumber = d["filmNumber"]
                 logger.error(f"Got filmNumber {filmNumber} of length {len(filmNumber)} which exceeds length 512")
 
-            if d["items"] is not None and (len(d["items"]) > 64):
+            if d["items"] is not None and (len(d["items"]) > 128):
                 items = d["items"]
-                logger.error(f"Got items {items} of length {len(items)} which exceeds length 64")
+                logger.error(f"Got items {items} of length {len(items)} which exceeds length 128")
 
         filings = [
             cls(
