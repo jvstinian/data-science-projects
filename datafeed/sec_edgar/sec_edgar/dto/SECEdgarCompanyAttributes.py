@@ -30,7 +30,7 @@ class SECEdgarCompanyAttributes(Base):
 
     category           = Column(String(256) , nullable=False)
     fiscalYearEnd      = Column(CHAR(4)     , nullable=True)
-    
+ 
     state_incorp       = Column(CHAR(2)     , nullable=False)
     state_incorp_desc  = Column(String(128) , nullable=False)
     ein                = Column(String(16)  , nullable=True)

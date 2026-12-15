@@ -1,3 +1,5 @@
+from sec_edgar.config import ENVIRONMENT
+from sec_edgar.logs import get_level_from_environment, setup_logging, get_logger
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy import Column, String, Integer, BigInteger, Boolean, DateTime, func, ForeignKeyConstraint
 from sqlalchemy.dialects.postgresql import UUID
@@ -6,6 +8,10 @@ from sec_edgar.dto.SECEdgarCompany import SECEdgarCompany
 
 import uuid
 
+
+logger = get_logger("sec-edgar-dto-ticker")
+
+setup_logging(level=get_level_from_environment(ENVIRONMENT))
 
 class SECEdgarTicker(Base):
     __tablename__ = "tickers"
@@ -44,6 +50,10 @@ class SECEdgarTicker(Base):
     def from_lists(cls, job_id: uuid.UUID, cik: int, exchanges: list, tickers: list):
         ticker_records = []
         for ex, tk in zip(exchanges, tickers):
+            if ex is None:
+                logger.warn(f"Got null-value for exchange for CIK {cik} (ticker {tk}), skipping...")
+                continue
+
             ticker_records.append(
                 cls(jobId=job_id, cik=cik, ticker=tk, exchange=ex)
             )

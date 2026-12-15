@@ -11,6 +11,7 @@ import zipfile
 import json
 import re
 from collections import defaultdict
+from datetime import date, timedelta
 
 
 logger = get_logger("sec-edgar-transform-submissions")
@@ -157,15 +158,29 @@ def getCIKsFromZipfile(ziphandle) -> list[int]:
             ret.append(int(cik_match.group(1).lstrip("0")))
     return ret
 
-def processCompanySubmissionsFromZipfile(session, submission_ziphandle: str, ciks: set[int]) -> tuple[uuid.UUID, list[str]]:
+def processCompanySubmissionsFromZipfile(session, submission_ziphandle: str, ciks: set[int]) -> tuple[uuid.UUID, dict[int, set[str]]]:
     job_id = createNewDataVersionId(session)
 
     prev_company_attributes = session.query(SECEdgarCompanyAttributes).all()
     logger.debug(f"Found {len(prev_company_attributes)} company attributes records")
     prev_company_attr_ids = [ attr.cik for attr in prev_company_attributes ]
 
-    accn_nos = session.query(SECEdgarFiling.accessionNumber).all()
-    prev_accn_nos = [ accn_no_tuple[0] for accn_no_tuple in accn_nos ]
+    cik_accn_nos = session.query(SECEdgarFiling.cik, SECEdgarFiling.accessionNumber, SECEdgarFiling.filingDate).filter(SECEdgarFiling.cik.in_(ciks)).all()
+    prev_accn_nos_map = defaultdict(set)
+    last_obs_filing_date_map = {}
+    for accn_no_tuple in cik_accn_nos:
+        cik = accn_no_tuple[0]
+        # Add to set of observed accession numbers
+        prev_accn_nos_map[cik].add(accn_no_tuple[1])
+        # Last filing date
+        if cik in last_obs_filing_date_map:
+            last_obs_filing_date_map[cik] = max(
+                last_obs_filing_date_map[cik],
+                accn_no_tuple[2]
+            )
+        else:
+            last_obs_filing_date_map[cik] = accn_no_tuple[2]
+
     # TODO
     # if USE_MOCK_INVENTORY_READ:
     #     system_types_list = mockReadUSACESystemTypes(job_id)
@@ -198,12 +213,15 @@ def processCompanySubmissionsFromZipfile(session, submission_ziphandle: str, cik
     for cik in ciks:
         company_filename = f"CIK{cik:010d}.json"
         if company_filename in submission_ziphandle.namelist():
+            prev_accn_nos = prev_accn_nos_map[cik]
+            last_obs_filing_date = last_obs_filing_date_map.get(cik, None)
+            # print(prev_accn_nos)
             additional_files = []
             with submission_ziphandle.open(company_filename) as company_fh:
                 company_submissions = json.load(company_fh)
                 cattr = SECEdgarCompanyAttributes.from_dict(job_id=job_id, data=company_submissions)
                 # TODO: This should be handled another way
-                cik = cattr.cik
+                # cik = cattr.cik
                 if cattr.cik not in prev_company_attr_ids:
                     company_attributes.append(cattr)
 
@@ -224,14 +242,34 @@ def processCompanySubmissionsFromZipfile(session, submission_ziphandle: str, cik
                 )
                 for filing in recent_filing_records:
                     # TODO
+                    # logger.info(f"TODO processing filing {filing.accessionNumber} with date {filing.filingDate}")
                     if filing.accessionNumber == "0001045810-26-000008":
                         print(f"Got accession number 0001045810-26-000008 for {cattr.cik}")
                         print("Filing: ", filing)
 
+                    # We assume the filings are reverse ordered by filing date.
+                    # We consider all filings with dates greater than or equal to the last filing date
+                    # we observed.  The reason we use the non-strict inequality is to allow the possibility
+                    # that some filings submitted on the last observed filing date were not included
+                    # in the previously downloaded data set.
+                    if (last_obs_filing_date is not None and (filing.filingDate < last_obs_filing_date)):
+                        # logger.info(f"TODO - truncating submission processing based on observed filing dates")
+                        break
+                    
+                    # NOTE (JS): Since we've added the last_observed_filing_date logic, it is probably
+                    #            possible to improve the following logic.
+                    #            We now only need to track those accession numbers that occur exactly
+                    #            on last_obs_filing_date and filter against those.
+                    #            I'm not entirely sure the assumption about reverse ordering by filingDate
+                    #            holds, so I'm not going to make this adjustment yet.
                     if filing.accessionNumber not in prev_accn_nos:
                         filing_records.append(filing)
 
-                additional_files.extend(company_submissions["filings"].get("files", []))
+                potential_additional_file_info = company_submissions["filings"].get("files", [])
+                for afileinfo in potential_additional_file_info:
+                    fdate_ub = date.fromisoformat(afileinfo["filingTo"])
+                    if (last_obs_filing_date is None or (fdate_ub >= last_obs_filing_date)):
+                        additional_files.append(afileinfo)
 
             while len(additional_files) > 0:
                 additional_file_info = additional_files.pop(0)
@@ -240,7 +278,7 @@ def processCompanySubmissionsFromZipfile(session, submission_ziphandle: str, cik
                 filing_from = additional_file_info["filingFrom"]
                 filing_to = additional_file_info["filingTo"]
                 # I'm seeing some overlapping accession numbers in the previous submission file
-                acc_accn_nos = prev_accn_nos + [ filing.accessionNumber for filing in filing_records ]
+                acc_accn_nos = prev_accn_nos | set([ filing.accessionNumber for filing in filing_records ])
                 logger.info(f"Processing addition file {additional_filename} with count {filing_count} from {filing_from} to {filing_to}")
                 with submission_ziphandle.open(additional_filename) as filing_fh:
                     company_filings = json.load(filing_fh)
@@ -274,7 +312,10 @@ def processCompanySubmissionsFromZipfile(session, submission_ziphandle: str, cik
     session.add_all(filing_records)
     session.flush()
 
-    new_accn_nos = [ rec.accessionNumber for rec in filing_records ]
+    new_accn_nos_map = defaultdict(set)
+    # new_accn_nos = [ rec.accessionNumber for rec in filing_records ]
+    for rec in filing_records:
+        new_accn_nos_map[rec.cik].add(rec.accessionNumber)
 
-    return job_id, new_accn_nos
+    return job_id, new_accn_nos_map
 

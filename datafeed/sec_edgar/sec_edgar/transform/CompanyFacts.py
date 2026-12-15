@@ -6,6 +6,7 @@ from sec_edgar.dto.SECEdgarUnit import SECEdgarUnit
 from sec_edgar.dto.SECEdgarPeriodicFilingInfo import SECEdgarPeriodicFilingInfo
 from sec_edgar.dto.SECEdgarReportedValuesStock import SECEdgarReportedValuesStock
 from sec_edgar.dto.SECEdgarReportedValuesFlow import SECEdgarReportedValuesFlow
+from sec_edgar.dto.SECEdgarReportedValuesErrors import SECEdgarReportedValuesErrors
 
 import uuid
 import zipfile
@@ -289,7 +290,7 @@ def preprocessFieldIdsFromZipfile(session, job_id: uuid.UUID, facts_ziphandle, c
         # updated_units_map = { rec.unit: rec.unit_id for rec in updated_units }
 
 
-def processCompanyFactsFromZipfile(session, job_id: uuid.UUID, facts_ziphandle, new_accn_nos: list[str], ciks: set[int]):
+def processCompanyFactsFromZipfile(session, job_id: uuid.UUID, facts_ziphandle, new_accn_nos_map: dict[int, set[str]], ciks: set[int]):
     updated_metrics = session.query(SECEdgarMetric).all()
     updated_metric_map = { rec.metric: rec.metric_id for rec in updated_metrics }
 
@@ -304,6 +305,7 @@ def processCompanyFactsFromZipfile(session, job_id: uuid.UUID, facts_ziphandle, 
     periodic_filing_info = []
     report_values_stock = []
     report_values_flow = []
+    report_values_errors = []
 
     for cik in ciks:
         company_filename = f"CIK{cik:010d}.json"
@@ -311,6 +313,8 @@ def processCompanyFactsFromZipfile(session, job_id: uuid.UUID, facts_ziphandle, 
             with facts_ziphandle.open(company_filename) as company_fh:
                 company_data = json.load(company_fh)
                 if "facts" in company_data:
+                    # logger.info(f"TODO: processing facts for CIK {cik}") # TODO
+                    new_accn_nos: set[str] = new_accn_nos_map[cik]
                     for reportprefix in company_data["facts"]:
                         report_id = updated_report_prefixes_map[reportprefix]
                         for metric in company_data["facts"][reportprefix]:
@@ -342,31 +346,57 @@ def processCompanyFactsFromZipfile(session, job_id: uuid.UUID, facts_ziphandle, 
                                                     "accn", "start", "end", "val"
                                                 ]
                                             }
-                                            report_values_flow.append(
-                                                SECEdgarReportedValuesFlow.from_dict(
-                                                    job_id=job_id,
-                                                    cik=cik,
-                                                    report_id=report_id,
-                                                    metric_id=metric_id,
-                                                    unit_id=unit_id,
-                                                    valinfo=valinfo
+                                            if SECEdgarReportedValuesFlow.validate_val(cik, report_id, metric_id, unit_id, valinfo):
+                                                report_values_flow.append(
+                                                    SECEdgarReportedValuesFlow.from_dict(
+                                                        job_id=job_id,
+                                                        cik=cik,
+                                                        report_id=report_id,
+                                                        metric_id=metric_id,
+                                                        unit_id=unit_id,
+                                                        valinfo=valinfo
+                                                    )
                                                 )
-                                            )
+                                            else:
+                                                report_values_errors.append(
+                                                    SECEdgarReportedValuesErrors(
+                                                        jobId=job_id,
+                                                        cik=cik,
+                                                        accn=valinfo["accn"],
+                                                        report_id=report_id,
+                                                        metric_id=metric_id,
+                                                        unit_id=unit_id,
+                                                        error_desc=f"val {valinfo['val']} out of range"
+                                                    )
+                                                )
                                         else:
                                             valinfo = { k: valrec[k] for k in [
                                                     "accn", "end", "val"
                                                 ]
                                             }
-                                            report_values_stock.append(
-                                                SECEdgarReportedValuesStock.from_dict(
-                                                    job_id=job_id,
-                                                    cik=cik,
-                                                    report_id=report_id,
-                                                    metric_id=metric_id,
-                                                    unit_id=unit_id,
-                                                    valinfo=valinfo
+                                            if SECEdgarReportedValuesStock.validate_val(cik, report_id, metric_id, unit_id, valinfo):
+                                                report_values_stock.append(
+                                                    SECEdgarReportedValuesStock.from_dict(
+                                                        job_id=job_id,
+                                                        cik=cik,
+                                                        report_id=report_id,
+                                                        metric_id=metric_id,
+                                                        unit_id=unit_id,
+                                                        valinfo=valinfo
+                                                    )
                                                 )
-                                            )
+                                            else:
+                                                report_values_errors.append(
+                                                    SECEdgarReportedValuesErrors(
+                                                        jobId=job_id,
+                                                        cik=cik,
+                                                        accn=valinfo["accn"],
+                                                        report_id=report_id,
+                                                        metric_id=metric_id,
+                                                        unit_id=unit_id,
+                                                        error_desc=f"val {valinfo['val']} out of range"
+                                                    )
+                                                )
                 else:
                     logger.error(f"{company_filename} does not have key \"facts\"")
 
@@ -379,3 +409,6 @@ def processCompanyFactsFromZipfile(session, job_id: uuid.UUID, facts_ziphandle, 
     logger.info(f"Found {len(report_values_flow)} new flow records")
     session.add_all(report_values_flow)
     # session.flush()
+    
+    logger.info(f"Found {len(report_values_errors)} new errors in reported values records")
+    session.add_all(report_values_errors)
