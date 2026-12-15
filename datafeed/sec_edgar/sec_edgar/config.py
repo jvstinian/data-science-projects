@@ -35,7 +35,8 @@ DATABASE_URL: URL = URL(
 )
 
 # SEC Edgar API bulk data base URL
-EDGAR_BULK_DATA_URL = "https://www.sec.gov/Archives/edgar/daily-index/xbrl"
+EDGAR_XBRL_URL = "https://www.sec.gov/Archives/edgar/daily-index/xbrl"
+EDGAR_BULK_DATA_URL = "https://www.sec.gov/Archives/edgar/daily-index/bulkdata"
 
 # TODO: The following might not be needed
 # # Testing configs
