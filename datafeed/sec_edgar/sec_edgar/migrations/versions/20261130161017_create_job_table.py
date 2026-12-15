@@ -42,7 +42,7 @@ def upgrade():
             "entityType" VARCHAR(32) NOT NULL, 
             sic SMALLINT, 
             "sicDescription" VARCHAR(256) NOT NULL, 
-            "ownerOrg" VARCHAR(32) NOT NULL, 
+            "ownerOrg" VARCHAR(64), 
             insdr_trans_owner BOOLEAN NOT NULL, 
             insdr_trans_issuer BOOLEAN NOT NULL, 
             name VARCHAR(256) NOT NULL, 
@@ -50,46 +50,66 @@ def upgrade():
             "fiscalYearEnd" CHAR(4), 
             state_incorp CHAR(2) NOT NULL, 
             state_incorp_desc VARCHAR(128) NOT NULL, 
+            ein VARCHAR(16), 
+            active BOOLEAN NOT NULL, 
             PRIMARY KEY ("jobId", cik)
     )
         """
     )
 
+    op.execute(
+        """
+    CREATE TABLE companies (
+        "jobId" UUID NOT NULL, 
+        "createdAt" TIMESTAMP WITHOUT TIME ZONE, 
+        cik BIGINT NOT NULL, 
+        name VARCHAR(256) NOT NULL, 
+        -- website VARCHAR(1024) NOT NULL, 
+        PRIMARY KEY (cik)
+    );
+        """
+    )
 
     op.execute(
         """
     CREATE TABLE filings (
         "jobId" UUID NOT NULL, 
         "createdAt" TIMESTAMP WITHOUT TIME ZONE, 
-        cik BIGINT, 
+        cik BIGINT NOT NULL, 
         "accessionNumber" CHAR(20) NOT NULL, 
         "filingDate" DATE NOT NULL, 
         "reportDate" DATE, 
         "acceptanceDateTime" TIMESTAMP WITHOUT TIME ZONE NOT NULL, 
         act VARCHAR(16) NOT NULL, 
         form VARCHAR(32) NOT NULL, 
-        "fileNumber" VARCHAR(10), 
-        "filmNumber" BIGINT, 
+        "fileNumber" VARCHAR(512),
+        "filmNumber" VARCHAR(256),
         items VARCHAR(64), 
-        core_type VARCHAR(32) NOT NULL, 
+        core_type VARCHAR(32),
         size BIGINT, 
-        PRIMARY KEY ("jobId", "accessionNumber"),
-        FOREIGN KEY("jobId", cik) REFERENCES company_attributes ("jobId", cik)
+        "isXBRL" BOOLEAN NOT NULL, 
+        "isInlineXBRL" BOOLEAN NOT NULL, 
+        "isXBRLNumeric" BOOLEAN, 
+        "primaryDocument" VARCHAR(128) NOT NULL, 
+        "primaryDocDescription" VARCHAR(128) NOT NULL, 
+        PRIMARY KEY (cik, "accessionNumber"),
+        CONSTRAINT filings_cik_fkey FOREIGN KEY(cik) REFERENCES companies (cik)
     );
         """
     )
 
 
 def downgrade():
-    # TODO
-    # conn = op.get_bind()
-    # SECEdgarJobId.__table__.drop(conn)
-
     op.execute(
         """
-    DROP TABLE company_attributes;
-    DROP TABLE job_ids;
+    ALTER TABLE filings DROP CONSTRAINT filings_cik_fkey;
     DROP TABLE filings;
+    
+    DROP TABLE companies;
+
+    DROP TABLE company_attributes;
+
+    DROP TABLE job_ids;
         """
     )
     op.execute(
