@@ -53,6 +53,15 @@ class SECEdgarReportedValuesFlow(Base):
             ")>"
         )
 
+    @staticmethod
+    def validate_val(cik: int, report_id: int, metric_id: int, unit_id: int, valinfo: dict):
+        val = int(valinfo["val"])
+        if (val < (-2**63)) or (val > (2**63 - 1)):
+            accn = valinfo["accn"]
+            logger.error(f"Value {val} for CIK {cik}, accn {accn}, report ID {report_id}, metric ID {metric_id}, and unit ID {unit_id} can not be represented with a BigInteger")
+            return False
+        return True
+
     @classmethod
     def from_dict(cls, job_id: uuid.UUID, cik: int, report_id: int, metric_id: int, unit_id: int, valinfo: dict):
         adjvalinfo = valinfo
@@ -60,10 +69,10 @@ class SECEdgarReportedValuesFlow(Base):
         adjvalinfo["start"] = date.fromisoformat(valinfo["start"])
         adjvalinfo["end"] = date.fromisoformat(valinfo["end"])
 
-        val = int(adjvalinfo["val"])
-        if (val < (-2**63)) or (val > (2**63 - 1)):
-            accn = adjvalinfo["accn"]
-            logger.error(f"Value {val} for CIK {cik}, accn {accn}, report ID {report_id}, metric ID {metric_id}, and unit ID {unit_id} can not be represented with a BigInteger")
+        # val = int(adjvalinfo["val"])
+        # if (val < (-2**63)) or (val > (2**63 - 1)):
+        #     accn = adjvalinfo["accn"]
+        #     logger.error(f"Value {val} for CIK {cik}, accn {accn}, report ID {report_id}, metric ID {metric_id}, and unit ID {unit_id} can not be represented with a BigInteger")
 
         return cls(
             jobId=job_id,
