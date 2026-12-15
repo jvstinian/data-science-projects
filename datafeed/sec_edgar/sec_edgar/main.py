@@ -65,7 +65,7 @@ def batchExtractSECEdgarData(submissions_filename: str, facts_filename: str, cik
             facts_ciks = getCIKsFromZipfile(facts_ziphandle)
             ciks1 = list(set(ciks) & set(facts_ciks))
             # End of TODO
-            ciks_chunks = list(batched(ciks1, 250))
+            ciks_chunks = list(batched(ciks1, 5000))  # TODO: Revert to 250
             num_chunks = len(ciks_chunks)
             for chunk_idx, ciks_chunk in enumerate(ciks_chunks):
                 logger.info(f"Processing chunk {chunk_idx} of {num_chunks}")
@@ -89,7 +89,7 @@ def batchExtractSECEdgarData(submissions_filename: str, facts_filename: str, cik
                         session.rollback()
             
             ciks2 = list(set(ciks) & (set(sbmsn_ciks) - set(facts_ciks)))
-            ciks_chunks = list(batched(ciks2, 5000))
+            ciks_chunks = list(batched(ciks2, 20000))
             num_chunks = len(ciks_chunks)
             for chunk_idx, ciks_chunk in enumerate(ciks_chunks):
                 logger.info(f"Processing chunk {chunk_idx} of {num_chunks}")
