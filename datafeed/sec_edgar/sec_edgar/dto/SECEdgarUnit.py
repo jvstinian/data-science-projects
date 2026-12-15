@@ -12,7 +12,7 @@ class SECEdgarUnit(Base):
     createdAt = Column(DateTime, default=func.now())
 
     unit_id    = Column(Integer, Identity(start=10, increment=1), primary_key=True)
-    unit       = Column(String(16))
+    unit       = Column(String(32))
 
     def __repr__(self):
         return (
