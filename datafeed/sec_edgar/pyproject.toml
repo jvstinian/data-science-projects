@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sec-edgar-datafeed"
+authors = [
+    {name = "Justin Smith", email = "jvstinian@gmail.com"}
+]
+maintainers = [
+    {name = "Justin Smith", email = "jvstinian@gmail.com"}
+]
+description = "SEC Edgar Data Feed"
+readme = "README.md"
+requires-python = ">=3.13"
+keywords = ["SEC", "data-processing"]
+license = "MIT"
+classifiers = [
+    "Programming Language :: Python :: 3",
+]
+dependencies = [
+    "alembic",
+    "sqlalchemy",
+]
+dynamic = ["version"]
+
+[project.scripts]
+sec-edgar-datafeed = "sec_edgar.main:main_cli"
+
+[tool.setuptools.packages.find]
+where = ["./"]
+include = ["sec_edgar*"]
+exclude = ["tests*"]
+
+[tool.setuptools.dynamic]
+version = {attr = "sec_edgar.__version__"}

@@ -19,7 +19,7 @@ depends_on = None
 def upgrade():
     op.execute(
         """
-    CREATE TABLE accninfo (
+    CREATE TABLE periodic_filing_info (
         "jobId" UUID NOT NULL, 
         "createdAt" TIMESTAMP WITHOUT TIME ZONE, 
         cik BIGINT, 
@@ -28,8 +28,8 @@ def upgrade():
         filed DATE NOT NULL, 
         fy SMALLINT, 
         fp VARCHAR(2) NOT NULL, 
-        PRIMARY KEY (accn), 
-        FOREIGN KEY("jobId", cik) REFERENCES company_attributes ("jobId", cik)
+        PRIMARY KEY (cik, accn), 
+        CONSTRAINT periodic_filing_info_cik_fkey FOREIGN KEY(cik) REFERENCES companies (cik)
     )
         """
     )
@@ -53,13 +53,13 @@ def upgrade():
             "createdAt" TIMESTAMP WITHOUT TIME ZONE, 
             cik BIGINT, 
             accn CHAR(20) NOT NULL, 
-            reportprefix VARCHAR(16) NOT NULL, 
+            report_id INTEGER NOT NULL, 
             metric_id INTEGER NOT NULL, 
-            unit VARCHAR(16) NOT NULL, 
+            unit_id INTEGER NOT NULL, 
             "end" DATE NOT NULL, 
             val BIGINT NOT NULL, 
-            PRIMARY KEY (accn, reportprefix, metric_id, unit, "end"), 
-            FOREIGN KEY("jobId", cik) REFERENCES company_attributes ("jobId", cik)
+            PRIMARY KEY (cik, accn, report_id, metric_id, unit_id, "end"), 
+            CONSTRAINT reported_values_stock_cik_fkey FOREIGN KEY(cik) REFERENCES companies (cik)
     )
         """
     )
@@ -70,14 +70,14 @@ def upgrade():
             "createdAt" TIMESTAMP WITHOUT TIME ZONE, 
             cik BIGINT, 
             accn CHAR(20) NOT NULL, 
-            reportprefix VARCHAR(16) NOT NULL, 
+            report_id INTEGER NOT NULL, 
             metric_id INTEGER NOT NULL, 
-            unit VARCHAR(16) NOT NULL, 
+            unit_id INTEGER NOT NULL, 
             start DATE NOT NULL, 
             "end" DATE NOT NULL, 
             val BIGINT NOT NULL, 
-            PRIMARY KEY (accn, reportprefix, metric_id, unit, start, "end"), 
-            FOREIGN KEY("jobId", cik) REFERENCES company_attributes ("jobId", cik)
+            PRIMARY KEY (cik, accn, report_id, metric_id, unit_id, start, "end"), 
+            CONSTRAINT reported_values_flow_cik_fkey FOREIGN KEY(cik) REFERENCES companies (cik)
     )
         """
     )
@@ -86,16 +86,16 @@ def upgrade():
 def downgrade():
     op.execute(
         """
-    ALTER TABLE reported_values_flow DROP CONSTRAINT "reported_values_flow_jobId_cik_fkey";
+    ALTER TABLE reported_values_flow DROP CONSTRAINT reported_values_flow_cik_fkey;
     DROP TABLE reported_values_flow;
 
-    ALTER TABLE reported_values_stock DROP CONSTRAINT "reported_values_stock_jobId_cik_fkey";
+    ALTER TABLE reported_values_stock DROP CONSTRAINT reported_values_stock_cik_fkey;
     DROP TABLE reported_values_stock;
 
     DROP TABLE metrics;
 
-    ALTER TABLE accninfo DROP CONSTRAINT "accninfo_jobId_cik_fkey";
-    DROP TABLE accninfo;
+    ALTER TABLE periodic_filing_info DROP CONSTRAINT periodic_filing_info_cik_fkey;
+    DROP TABLE periodic_filing_info;
         """
     )
 
