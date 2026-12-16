@@ -5,11 +5,11 @@ Revises:
 Create Date: 2026-11-30 16:10:17.567977+00:00
 
 """
+
 from alembic import op
 
-
 # revision identifiers, used by Alembic.
-revision = '66ebe10689e4'
+revision = "66ebe10689e4"
 down_revision = None
 branch_labels = None
 depends_on = None
@@ -17,23 +17,18 @@ depends_on = None
 
 def upgrade():
     # conn = op.get_bind()
-    op.execute(
-        """
+    op.execute("""
     CREATE EXTENSION IF NOT EXISTS "pgcrypto";
-        """
-    )
-    op.execute(
-        """
+        """)
+    op.execute("""
     CREATE TABLE job_ids (
             job_id UUID NOT NULL,
             created_at TIMESTAMP WITHOUT TIME ZONE,
             PRIMARY KEY (job_id),
             UNIQUE (job_id)
     );
-        """
-    )
-    op.execute(
-        """
+        """)
+    op.execute("""
     CREATE TABLE company_attributes (
             "jobId" UUID NOT NULL,
             "createdAt" TIMESTAMP WITHOUT TIME ZONE,
@@ -53,11 +48,9 @@ def upgrade():
             active BOOLEAN NOT NULL,
             PRIMARY KEY ("jobId", cik)
     )
-        """
-    )
+        """)
 
-    op.execute(
-        """
+    op.execute("""
     CREATE TABLE companies (
         "jobId" UUID NOT NULL,
         "createdAt" TIMESTAMP WITHOUT TIME ZONE,
@@ -66,11 +59,9 @@ def upgrade():
         -- website VARCHAR(1024) NOT NULL,
         PRIMARY KEY (cik)
     );
-        """
-    )
+        """)
 
-    op.execute(
-        """
+    op.execute("""
     CREATE TABLE filings (
         "jobId" UUID NOT NULL,
         "createdAt" TIMESTAMP WITHOUT TIME ZONE,
@@ -94,13 +85,11 @@ def upgrade():
         PRIMARY KEY (cik, "accessionNumber"),
         CONSTRAINT filings_cik_fkey FOREIGN KEY(cik) REFERENCES companies (cik)
     );
-        """
-    )
+        """)
 
 
 def downgrade():
-    op.execute(
-        """
+    op.execute("""
     ALTER TABLE filings DROP CONSTRAINT filings_cik_fkey;
     DROP TABLE filings;
 
@@ -109,10 +98,7 @@ def downgrade():
     DROP TABLE company_attributes;
 
     DROP TABLE job_ids;
-        """
-    )
-    op.execute(
-        """
+        """)
+    op.execute("""
     DROP EXTENSION IF EXISTS "pgcrypto";
-        """
-    )
+        """)

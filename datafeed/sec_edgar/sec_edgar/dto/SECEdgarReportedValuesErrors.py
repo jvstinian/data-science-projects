@@ -19,13 +19,7 @@ class SECEdgarReportedValuesErrors(Base):
     unit_id = Column(Integer, nullable=False)
     error_desc = Column(String(512), nullable=False)
 
-    __table_args__ = (
-        ForeignKeyConstraint(
-            ["cik"],
-            ["companies.cik"],
-            name="reported_values_errors_cik_fkey"
-        ),
-    )
+    __table_args__ = (ForeignKeyConstraint(["cik"], ["companies.cik"], name="reported_values_errors_cik_fkey"),)
 
     def __repr__(self):
         return (

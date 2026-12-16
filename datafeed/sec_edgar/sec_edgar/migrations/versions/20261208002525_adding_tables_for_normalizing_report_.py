@@ -5,19 +5,18 @@ Revises: 615cf26e9d44
 Create Date: 2026-12-08 00:25:25.620907+00:00
 
 """
+
 from alembic import op
 
-
 # revision identifiers, used by Alembic.
-revision = '49964befe4b8'
-down_revision = '615cf26e9d44'
+revision = "49964befe4b8"
+down_revision = "615cf26e9d44"
 branch_labels = None
 depends_on = None
 
 
 def upgrade():
-    op.execute(
-        """
+    op.execute("""
     CREATE TABLE report_prefixes (
         "jobId" UUID,
         "createdAt" TIMESTAMP WITHOUT TIME ZONE,
@@ -33,15 +32,12 @@ def upgrade():
         unit VARCHAR(32) NOT NULL,
         PRIMARY KEY (unit_id)
     );
-        """
-    )
+        """)
 
 
 def downgrade():
     pass
-    op.execute(
-        """
+    op.execute("""
     DROP TABLE units;
     DROP TABLE report_prefixes;
-        """
-    )
+        """)

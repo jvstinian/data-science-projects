@@ -5,19 +5,18 @@ Revises: 66ebe10689e4
 Create Date: 2026-12-06 16:22:49.384442+00:00
 
 """
+
 from alembic import op
 
-
 # revision identifiers, used by Alembic.
-revision = '615cf26e9d44'
-down_revision = '66ebe10689e4'
+revision = "615cf26e9d44"
+down_revision = "66ebe10689e4"
 branch_labels = None
 depends_on = None
 
 
 def upgrade():
-    op.execute(
-        """
+    op.execute("""
     CREATE TABLE periodic_filing_info (
         "jobId" UUID NOT NULL,
         "createdAt" TIMESTAMP WITHOUT TIME ZONE,
@@ -30,10 +29,8 @@ def upgrade():
         PRIMARY KEY (cik, accn),
         CONSTRAINT periodic_filing_info_cik_fkey FOREIGN KEY(cik) REFERENCES companies (cik)
     )
-        """
-    )
-    op.execute(
-        """
+        """)
+    op.execute("""
     CREATE TABLE metrics (
         "jobId" UUID NOT NULL,
         "createdAt" TIMESTAMP WITHOUT TIME ZONE,
@@ -43,10 +40,8 @@ def upgrade():
         description VARCHAR(4096),
         PRIMARY KEY (metric_id)
     )
-        """
-    )
-    op.execute(
-        """
+        """)
+    op.execute("""
     CREATE TABLE reported_values_stock (
             "jobId" UUID NOT NULL,
             "createdAt" TIMESTAMP WITHOUT TIME ZONE,
@@ -60,10 +55,8 @@ def upgrade():
             PRIMARY KEY (cik, accn, report_id, metric_id, unit_id, "end"),
             CONSTRAINT reported_values_stock_cik_fkey FOREIGN KEY(cik) REFERENCES companies (cik)
     )
-        """
-    )
-    op.execute(
-        """
+        """)
+    op.execute("""
     CREATE TABLE reported_values_flow (
             "jobId" UUID NOT NULL,
             "createdAt" TIMESTAMP WITHOUT TIME ZONE,
@@ -78,13 +71,11 @@ def upgrade():
             PRIMARY KEY (cik, accn, report_id, metric_id, unit_id, start, "end"),
             CONSTRAINT reported_values_flow_cik_fkey FOREIGN KEY(cik) REFERENCES companies (cik)
     )
-        """
-    )
+        """)
 
 
 def downgrade():
-    op.execute(
-        """
+    op.execute("""
     ALTER TABLE reported_values_flow DROP CONSTRAINT reported_values_flow_cik_fkey;
     DROP TABLE reported_values_flow;
 
@@ -95,5 +86,4 @@ def downgrade():
 
     ALTER TABLE periodic_filing_info DROP CONSTRAINT periodic_filing_info_cik_fkey;
     DROP TABLE periodic_filing_info;
-        """
-    )
+        """)

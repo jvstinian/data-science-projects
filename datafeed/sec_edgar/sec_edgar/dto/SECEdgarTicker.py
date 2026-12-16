@@ -7,7 +7,6 @@ from sec_edgar.dto.SECEdgarCompany import SECEdgarCompany  # noqa: F401
 
 import uuid
 
-
 logger = get_logger("sec-edgar-dto-ticker")
 
 setup_logging(level=get_level_from_environment(ENVIRONMENT))
@@ -26,13 +25,7 @@ class SECEdgarTicker(Base):
     exchange = Column(String(16), nullable=False)
     active = Column(Boolean, default=True, nullable=False)
 
-    __table_args__ = (
-        ForeignKeyConstraint(
-            ["cik"],
-            ["companies.cik"],
-            name="tickers_cik_fkey"
-        ),
-    )
+    __table_args__ = (ForeignKeyConstraint(["cik"], ["companies.cik"], name="tickers_cik_fkey"),)
 
     def __repr__(self):
         return (
@@ -54,7 +47,5 @@ class SECEdgarTicker(Base):
                 logger.warn(f"Got null-value for exchange for CIK {cik} (ticker {tk}), skipping...")
                 continue
 
-            ticker_records.append(
-                cls(jobId=job_id, cik=cik, ticker=tk, exchange=ex)
-            )
+            ticker_records.append(cls(jobId=job_id, cik=cik, ticker=tk, exchange=ex))
         return ticker_records

@@ -9,7 +9,6 @@ from sec_edgar.dto.SECEdgarCompany import SECEdgarCompany  # noqa: F401
 import uuid
 from datetime import date
 
-
 logger = get_logger("sec-edgar-dto-filing")
 
 setup_logging(level=get_level_from_environment(ENVIRONMENT))
@@ -42,13 +41,7 @@ class SECEdgarFiling(Base):
     primaryDocument = Column(String(128), nullable=False)
     primaryDocDescription = Column(String(128), nullable=False)
 
-    __table_args__ = (
-        ForeignKeyConstraint(
-            ["cik"],
-            ["companies.cik"],
-            name="filings_cik_fkey"
-        ),
-    )
+    __table_args__ = (ForeignKeyConstraint(["cik"], ["companies.cik"], name="filings_cik_fkey"),)
 
     def __repr__(self):
         return (
@@ -79,14 +72,10 @@ class SECEdgarFiling(Base):
             "isInlineXBRL",
             "isXBRLNumeric",
             "primaryDocument",
-            "primaryDocDescription"
+            "primaryDocDescription",
         ]
-        zippedfilings = zip(
-            *[recentfilings[fld] for fld in filing_fields]
-        )
-        adjfilings = [
-            dict(zip(filing_fields, list(zfiling))) for zfiling in zippedfilings
-        ]
+        zippedfilings = zip(*[recentfilings[fld] for fld in filing_fields])
+        adjfilings = [dict(zip(filing_fields, list(zfiling))) for zfiling in zippedfilings]
         for d in adjfilings:
             d["filingDate"] = date.fromisoformat(d["filingDate"])
 
@@ -127,12 +116,5 @@ class SECEdgarFiling(Base):
                 items = d["items"]
                 logger.error(f"Got items {items} of length {len(items)} which exceeds length 128")
 
-        filings = [
-            cls(
-                jobId=job_id,
-                cik=cik,
-                **adjfiling
-            )
-            for adjfiling in adjfilings
-        ]
+        filings = [cls(jobId=job_id, cik=cik, **adjfiling) for adjfiling in adjfilings]
         return filings

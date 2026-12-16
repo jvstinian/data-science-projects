@@ -10,7 +10,6 @@ import uuid
 from copy import deepcopy
 from datetime import date
 
-
 logger = get_logger("sec-edgar-dto-periodic-filing-info")
 
 setup_logging(level=get_level_from_environment(ENVIRONMENT))
@@ -29,13 +28,7 @@ class SECEdgarPeriodicFilingInfo(Base):
     fy = Column(SmallInteger, nullable=True)
     fp = Column(String(2), nullable=False)
 
-    __table_args__ = (
-        ForeignKeyConstraint(
-            ["cik"],
-            ["companies.cik"],
-            name="periodic_filing_info_cik_fkey"
-        ),
-    )
+    __table_args__ = (ForeignKeyConstraint(["cik"], ["companies.cik"], name="periodic_filing_info_cik_fkey"),)
 
     def __repr__(self):
         return (
@@ -59,8 +52,4 @@ class SECEdgarPeriodicFilingInfo(Base):
             logger.error(f"Got unexpectedly large fiscal year value {fy}, setting to -9999")
             adjpfinfo["fy"] = -9999
 
-        return cls(
-            jobId=job_id,
-            cik=cik,
-            **adjpfinfo
-        )
+        return cls(jobId=job_id, cik=cik, **adjpfinfo)

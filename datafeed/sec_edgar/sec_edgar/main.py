@@ -10,13 +10,8 @@ from itertools import batched
 from sec_edgar.config import ENVIRONMENT, EDGAR_BULK_DATA_URL, EDGAR_XBRL_URL
 from sec_edgar.logs import get_level_from_environment, setup_logging, get_logger
 from sec_edgar.db.session import migrate, engine
-from sec_edgar.transform.Submissions import (
-    processCompanySubmissionsFromZipfile, getCIKsFromZipfile
-)
-from sec_edgar.transform.CompanyFacts import (
-    preprocessFieldIdsFromZipfile, processCompanyFactsFromZipfile
-)
-
+from sec_edgar.transform.Submissions import processCompanySubmissionsFromZipfile, getCIKsFromZipfile
+from sec_edgar.transform.CompanyFacts import preprocessFieldIdsFromZipfile, processCompanyFactsFromZipfile
 
 logger = get_logger("sec-edgar-datafeed")
 
@@ -88,13 +83,11 @@ def batchExtractSECEdgarData(submissions_filename: str, facts_filename: str, inp
 def main_cli():
     logger.info("main_cli starting")
     # Get arguments from the command line
-    parser = argparse.ArgumentParser(
-        description="Run a single optimization for hardening options based on a JSON file"
-    )
+    parser = argparse.ArgumentParser(description="Run a single optimization for hardening options based on a JSON file")
     parser.add_argument(
         "--ciks",
         type=int,
-        nargs='+',
+        nargs="+",
         required=False,
         help="CIKs for which to extract updated SEC Edgar data",
     )
@@ -114,14 +107,10 @@ def main_cli():
     )
     args = parser.parse_args()
     ciks = args.ciks
-    if (
-        ((args.submissions_file is not None) and (args.companyfacts_file is None)) or
-        ((args.submissions_file is None) and (args.companyfacts_file is not None))
+    if ((args.submissions_file is not None) and (args.companyfacts_file is None)) or (
+        (args.submissions_file is None) and (args.companyfacts_file is not None)
     ):
-        logger.error(
-            "If one of the SEC files (submissions or company facts) is specified"
-            "the other must be specified as well"
-        )
+        logger.error("If one of the SEC files (submissions or company facts) is specified" "the other must be specified as well")
 
     # run migrations
     logger.info("Running migrations")
@@ -134,27 +123,19 @@ def main_cli():
         batchExtractSECEdgarData(submissions_filename, facts_filename, ciks)
     else:
         with tempfile.TemporaryDirectory(prefix="secedgar_") as tmpdir:
-            custom_headers = {
-                "User-Agent": "jvstinian.com jvstinian@gmail.com"
-            }
+            custom_headers = {"User-Agent": "jvstinian.com jvstinian@gmail.com"}
 
             submissions_url = f"{EDGAR_BULK_DATA_URL}/submissions.zip"
             submissions_filename = Path(tmpdir).joinpath("submissions.zip")
             logger.info(f"Downloading {submissions_url} to {submissions_filename}")
-            req = urllib.request.Request(
-                submissions_url,
-                headers=custom_headers
-            )
+            req = urllib.request.Request(submissions_url, headers=custom_headers)
             with urllib.request.urlopen(req) as response, open(submissions_filename, "wb") as outfile:
                 shutil.copyfileobj(response, outfile)
 
             facts_url = f"{EDGAR_XBRL_URL}/companyfacts.zip"
             facts_filename = Path(tmpdir).joinpath("companyfacts.zip")
             logger.info(f"Downloading {facts_url} to {facts_filename}")
-            req = urllib.request.Request(
-                facts_url,
-                headers=custom_headers
-            )
+            req = urllib.request.Request(facts_url, headers=custom_headers)
             with urllib.request.urlopen(req) as response, open(facts_filename, "wb") as outfile:
                 shutil.copyfileobj(response, outfile)
 

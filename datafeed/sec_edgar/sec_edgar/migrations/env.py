@@ -3,6 +3,7 @@ from alembic import context  # type: ignore
 from sqlalchemy import pool
 from sqlalchemy import engine_from_config
 import sys
+
 sys.path.extend(["./"])
 
 

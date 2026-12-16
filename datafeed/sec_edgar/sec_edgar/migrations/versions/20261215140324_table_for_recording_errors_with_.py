@@ -5,19 +5,18 @@ Revises: 817dbbb2611c
 Create Date: 2026-12-15 14:03:24.381086+00:00
 
 """
+
 from alembic import op
 
-
 # revision identifiers, used by Alembic.
-revision = '368366bed7c5'
-down_revision = '817dbbb2611c'
+revision = "368366bed7c5"
+down_revision = "817dbbb2611c"
 branch_labels = None
 depends_on = None
 
 
 def upgrade():
-    op.execute(
-        """
+    op.execute("""
     CREATE TABLE reported_values_errors (
             "jobId" UUID NOT NULL,
             "createdAt" TIMESTAMP WITHOUT TIME ZONE,
@@ -31,13 +30,10 @@ def upgrade():
             PRIMARY KEY (error_id),
             CONSTRAINT reported_values_errors_cik_fkey FOREIGN KEY(cik) REFERENCES companies (cik)
     )
-        """
-    )
+        """)
 
 
 def downgrade():
-    op.execute(
-        """
+    op.execute("""
     DROP TABLE reported_values_errors;
-        """
-    )
+        """)

@@ -9,7 +9,6 @@ from sec_edgar.dto.SECEdgarCompany import SECEdgarCompany  # noqa: F401
 from datetime import date
 import uuid
 
-
 logger = get_logger("sec-edgar-dto-reported-values-flow")
 
 setup_logging(level=get_level_from_environment(ENVIRONMENT))
@@ -30,13 +29,7 @@ class SECEdgarReportedValuesFlow(Base):
     end = Column(Date, primary_key=True)
     val = Column(BigInteger, nullable=False)
 
-    __table_args__ = (
-        ForeignKeyConstraint(
-            ["cik"],
-            ["companies.cik"],
-            name="reported_values_flow_cik_fkey"
-        ),
-    )
+    __table_args__ = (ForeignKeyConstraint(["cik"], ["companies.cik"], name="reported_values_flow_cik_fkey"),)
 
     def __repr__(self):
         return (
@@ -57,7 +50,7 @@ class SECEdgarReportedValuesFlow(Base):
     @staticmethod
     def validate_val(cik: int, report_id: int, metric_id: int, unit_id: int, valinfo: dict):
         val = int(valinfo["val"])
-        if (val < (-2**63)) or (val > (2**63 - 1)):
+        if (val < (-(2**63))) or (val > (2**63 - 1)):
             accn = valinfo["accn"]
             logger.error(
                 (
@@ -74,11 +67,4 @@ class SECEdgarReportedValuesFlow(Base):
         adjvalinfo["start"] = date.fromisoformat(valinfo["start"])
         adjvalinfo["end"] = date.fromisoformat(valinfo["end"])
 
-        return cls(
-            jobId=job_id,
-            cik=cik,
-            report_id=report_id,
-            metric_id=metric_id,
-            unit_id=unit_id,
-            **adjvalinfo
-        )
+        return cls(jobId=job_id, cik=cik, report_id=report_id, metric_id=metric_id, unit_id=unit_id, **adjvalinfo)

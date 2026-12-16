@@ -12,7 +12,6 @@ import re
 from collections import defaultdict
 from datetime import date
 
-
 logger = get_logger("sec-edgar-transform-submissions")
 
 setup_logging(level=get_level_from_environment(ENVIRONMENT))
@@ -34,11 +33,11 @@ def processCompanySubmissionsFromZipfile(session, submission_ziphandle: str, cik
     logger.debug(f"Found {len(prev_company_attributes)} company attributes records")
     prev_company_attr_ids = [attr.cik for attr in prev_company_attributes]
 
-    cik_accn_nos = session.query(
-        SECEdgarFiling.cik,
-        SECEdgarFiling.accessionNumber,
-        SECEdgarFiling.filingDate).filter(
-        SECEdgarFiling.cik.in_(ciks)).all()
+    cik_accn_nos = (
+        session.query(SECEdgarFiling.cik, SECEdgarFiling.accessionNumber, SECEdgarFiling.filingDate)
+        .filter(SECEdgarFiling.cik.in_(ciks))
+        .all()
+    )
     prev_accn_nos_map = defaultdict(set)
     last_obs_filing_date_map = {}
     for accn_no_tuple in cik_accn_nos:
@@ -47,10 +46,7 @@ def processCompanySubmissionsFromZipfile(session, submission_ziphandle: str, cik
         prev_accn_nos_map[cik].add(accn_no_tuple[1])
         # Last filing date
         if cik in last_obs_filing_date_map:
-            last_obs_filing_date_map[cik] = max(
-                last_obs_filing_date_map[cik],
-                accn_no_tuple[2]
-            )
+            last_obs_filing_date_map[cik] = max(last_obs_filing_date_map[cik], accn_no_tuple[2])
         else:
             last_obs_filing_date_map[cik] = accn_no_tuple[2]
 
@@ -63,9 +59,7 @@ def processCompanySubmissionsFromZipfile(session, submission_ziphandle: str, cik
 
     prev_tickers_map = defaultdict(list)
     for rec in prev_tickers:
-        prev_tickers_map[rec.cik].append(
-            (rec.exchange, rec.ticker)
-        )
+        prev_tickers_map[rec.cik].append((rec.exchange, rec.ticker))
 
     companies = []
     company_attributes = []
@@ -90,17 +84,12 @@ def processCompanySubmissionsFromZipfile(session, submission_ziphandle: str, cik
                 if cattr.cik not in prev_tickers_map:
                     tickers.extend(
                         SECEdgarTicker.from_lists(
-                            job_id,
-                            cattr.cik,
-                            company_submissions.get("exchanges", []),
-                            company_submissions.get("tickers", [])
+                            job_id, cattr.cik, company_submissions.get("exchanges", []), company_submissions.get("tickers", [])
                         )
                     )
 
                 recent_filing_records = SECEdgarFiling.from_dict_list(
-                    job_id=job_id,
-                    cik=cattr.cik,
-                    recentfilings=company_submissions["filings"]["recent"]
+                    job_id=job_id, cik=cattr.cik, recentfilings=company_submissions["filings"]["recent"]
                 )
                 for filing in recent_filing_records:
                     # We assume the filings are reverse ordered by filing date.
@@ -108,7 +97,7 @@ def processCompanySubmissionsFromZipfile(session, submission_ziphandle: str, cik
                     # we observed.  The reason we use the non-strict inequality is to allow the possibility
                     # that some filings submitted on the last observed filing date were not included
                     # in the previously downloaded data set.
-                    if (last_obs_filing_date is not None and (filing.filingDate < last_obs_filing_date)):
+                    if last_obs_filing_date is not None and (filing.filingDate < last_obs_filing_date):
                         break
 
                     # NOTE (JS): Since we've added the last_observed_filing_date logic, it is probably
@@ -123,7 +112,7 @@ def processCompanySubmissionsFromZipfile(session, submission_ziphandle: str, cik
                 potential_additional_file_info = company_submissions["filings"].get("files", [])
                 for afileinfo in potential_additional_file_info:
                     fdate_ub = date.fromisoformat(afileinfo["filingTo"])
-                    if (last_obs_filing_date is None or (fdate_ub >= last_obs_filing_date)):
+                    if last_obs_filing_date is None or (fdate_ub >= last_obs_filing_date):
                         additional_files.append(afileinfo)
 
             while len(additional_files) > 0:
@@ -137,11 +126,7 @@ def processCompanySubmissionsFromZipfile(session, submission_ziphandle: str, cik
                 logger.info(f"Processing addition file {additional_filename} with count {filing_count} from {filing_from} to {filing_to}")
                 with submission_ziphandle.open(additional_filename) as filing_fh:
                     company_filings = json.load(filing_fh)
-                    more_filing_records = SECEdgarFiling.from_dict_list(
-                        job_id=job_id,
-                        cik=cik,
-                        recentfilings=company_filings
-                    )
+                    more_filing_records = SECEdgarFiling.from_dict_list(job_id=job_id, cik=cik, recentfilings=company_filings)
                     for filing in more_filing_records:
                         if filing.accessionNumber not in acc_accn_nos:
                             filing_records.append(filing)
@@ -150,13 +135,7 @@ def processCompanySubmissionsFromZipfile(session, submission_ziphandle: str, cik
     # We now persist the new records
 
     for cattr in company_attributes:
-        companies.append(
-            SECEdgarCompany(
-                jobId=cattr.jobId,
-                cik=cattr.cik,
-                name=cattr.name
-            )
-        )
+        companies.append(SECEdgarCompany(jobId=cattr.jobId, cik=cattr.cik, name=cattr.name))
     session.add_all(companies)
 
     session.add_all(tickers)

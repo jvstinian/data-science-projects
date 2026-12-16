@@ -7,7 +7,6 @@ from sec_edgar.dto.base import Base
 
 import uuid
 
-
 logger = get_logger("sec-edgar-dto-company-attributes")
 
 setup_logging(level=get_level_from_environment(ENVIRONMENT))
@@ -63,12 +62,12 @@ class SECEdgarCompanyAttributes(Base):
     @classmethod
     def from_dict(cls, job_id: uuid.UUID, data: dict):
         if len(data["stateOfIncorporation"]) > 2:
-            cik = data['cik']
-            soc = data['stateOfIncorporation']
+            cik = data["cik"]
+            soc = data["stateOfIncorporation"]
             logger.error(f"stateOfIncorporation {soc} for cik {cik} is more than 2 characters")
         if len(data["stateOfIncorporationDescription"]) > 128:
-            cik = data['cik']
-            socdesc = data['stateOfIncorporationDescription']
+            cik = data["cik"]
+            socdesc = data["stateOfIncorporationDescription"]
             logger.error(f"stateOfIncorporationDescription {socdesc} for cik {cik} is more than 128 characters")
 
         key_map = {

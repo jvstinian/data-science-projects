@@ -15,10 +15,4 @@ class SECEdgarMetric(Base):
     description = Column(String(4096), nullable=True)
 
     def __repr__(self):
-        return (
-            "<SECEdgarMetric("
-            f"jobId='{self.jobId}',"
-            f"createdAt='{self.createdAt}',"
-            f"metric='{self.metric}',"
-            "...)>"
-        )
+        return "<SECEdgarMetric(" f"jobId='{self.jobId}'," f"createdAt='{self.createdAt}'," f"metric='{self.metric}'," "...)>"
