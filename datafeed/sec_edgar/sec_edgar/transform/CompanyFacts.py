@@ -18,6 +18,7 @@ logger = get_logger("sec-edgar-transform-companyfacts")
 
 setup_logging(level=get_level_from_environment(ENVIRONMENT))
 
+# TODO: We will likely remove this method
 def preprocessFieldIds(session, job_id: uuid.UUID, factsfilename: str, ciks: set[int] | None):
         # TODO: We need to exit early or something similar to the following in the future
         # if ((len(company_attributes) == 0) and (len(filing_records) == 0)):
@@ -107,6 +108,7 @@ def preprocessFieldIds(session, job_id: uuid.UUID, factsfilename: str, ciks: set
         # updated_units_map = { rec.unit: rec.unit_id for rec in updated_units }
 
 
+# TODO: We will likely remove this method
 def processCompanyFacts(session, job_id: uuid.UUID, factsfilename: str, new_accn_nos: list[str], ciks: set[int] | None):
     updated_metrics = session.query(SECEdgarMetric).all()
     updated_metric_map = { rec.metric: rec.metric_id for rec in updated_metrics }

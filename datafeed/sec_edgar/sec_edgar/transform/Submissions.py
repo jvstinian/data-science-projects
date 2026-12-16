@@ -18,6 +18,7 @@ logger = get_logger("sec-edgar-transform-submissions")
 
 setup_logging(level=get_level_from_environment(ENVIRONMENT))
 
+# TODO: We will likely remove this method
 def getCIKs(filename: str) -> list[int]:
     ret = []
     with zipfile.ZipFile(filename, "r") as z:
@@ -27,6 +28,7 @@ def getCIKs(filename: str) -> list[int]:
                 ret.append(int(cik_match.group(1).lstrip("0")))
     return ret
 
+# TODO: We will likely remove this method
 def processCompanySubmissions(session, filename: str, ciks: set[int] | None) -> tuple[uuid.UUID, list[str]]:
     job_id = createNewDataVersionId(session)
 

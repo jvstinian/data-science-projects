@@ -24,6 +24,7 @@ logger = get_logger("sec-edgar-datafeed")
 
 setup_logging(level=get_level_from_environment(ENVIRONMENT))
 
+# TODO: We will likely remove this method
 def extractSECEdgarData(submissions_filename: str, facts_filename: str, ciks: set[int] | None):
     logger.info("extractSECEdgarData: starting")
 
@@ -137,6 +138,7 @@ def main_cli():
         required=False,
         help="The company facts file pulled from the SEC Edgar site",
     )
+    # TODO: The use of batched CIKs will likely become the default
     parser.add_argument(
         "--batch-ciks",
         action="store_true",
@@ -201,6 +203,7 @@ def main_cli():
     logger.info("main_cli exiting")
 
 
+# TODO: The following is no longer needed
 def pullEdgarCompanyFilingsData() -> list[str]:
     ciks = [
         1045810, # NVDA
