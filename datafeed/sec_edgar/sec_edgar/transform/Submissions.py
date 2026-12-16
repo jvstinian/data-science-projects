@@ -181,14 +181,6 @@ def processCompanySubmissionsFromZipfile(session, submission_ziphandle: str, cik
         else:
             last_obs_filing_date_map[cik] = accn_no_tuple[2]
 
-    # TODO
-    # if USE_MOCK_INVENTORY_READ:
-    #     system_types_list = mockReadUSACESystemTypes(job_id)
-    # else:
-    #     system_types_list = readUSACESystemTypes(USACE_LEVEE_API_URL, job_id)
-    # if NEW_RECORD_LIMIT is not None:
-    #     system_types_list = system_types_list[:min(len(system_types_list), NEW_RECORD_LIMIT)]
-
     prev_tickers = (
             session.query(SECEdgarTicker)
                    .where(SECEdgarTicker.active)
@@ -215,13 +207,10 @@ def processCompanySubmissionsFromZipfile(session, submission_ziphandle: str, cik
         if company_filename in submission_ziphandle.namelist():
             prev_accn_nos = prev_accn_nos_map[cik]
             last_obs_filing_date = last_obs_filing_date_map.get(cik, None)
-            # print(prev_accn_nos)
             additional_files = []
             with submission_ziphandle.open(company_filename) as company_fh:
                 company_submissions = json.load(company_fh)
                 cattr = SECEdgarCompanyAttributes.from_dict(job_id=job_id, data=company_submissions)
-                # TODO: This should be handled another way
-                # cik = cattr.cik
                 if cattr.cik not in prev_company_attr_ids:
                     company_attributes.append(cattr)
 
@@ -242,7 +231,6 @@ def processCompanySubmissionsFromZipfile(session, submission_ziphandle: str, cik
                 )
                 for filing in recent_filing_records:
                     # TODO
-                    # logger.info(f"TODO processing filing {filing.accessionNumber} with date {filing.filingDate}")
                     if filing.accessionNumber == "0001045810-26-000008":
                         print(f"Got accession number 0001045810-26-000008 for {cattr.cik}")
                         print("Filing: ", filing)
@@ -253,7 +241,6 @@ def processCompanySubmissionsFromZipfile(session, submission_ziphandle: str, cik
                     # that some filings submitted on the last observed filing date were not included
                     # in the previously downloaded data set.
                     if (last_obs_filing_date is not None and (filing.filingDate < last_obs_filing_date)):
-                        # logger.info(f"TODO - truncating submission processing based on observed filing dates")
                         break
                     
                     # NOTE (JS): Since we've added the last_observed_filing_date logic, it is probably
@@ -313,7 +300,6 @@ def processCompanySubmissionsFromZipfile(session, submission_ziphandle: str, cik
     session.flush()
 
     new_accn_nos_map = defaultdict(set)
-    # new_accn_nos = [ rec.accessionNumber for rec in filing_records ]
     for rec in filing_records:
         new_accn_nos_map[rec.cik].add(rec.accessionNumber)
 

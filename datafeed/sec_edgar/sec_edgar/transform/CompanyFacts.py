@@ -206,12 +206,6 @@ def processCompanyFacts(session, job_id: uuid.UUID, factsfilename: str, new_accn
 
 
 def preprocessFieldIdsFromZipfile(session, job_id: uuid.UUID, facts_ziphandle, ciks: set[int]):
-        # TODO: We need to exit early or something similar to the following in the future
-        # if ((len(company_attributes) == 0) and (len(filing_records) == 0)):
-        #     return []
-
-        # prev_accns = session.query(SECEdgarPeriodicFilingInfo.accn).all()
-        # prev_accn_nos = [ rec.accn for rec in prev_accns ]
         prev_metrics = session.query(SECEdgarMetric).all()
         prev_metric_map = { rec.metric: rec.metric_id for rec in prev_metrics }
         new_metrics_map = {}
@@ -313,7 +307,6 @@ def processCompanyFactsFromZipfile(session, job_id: uuid.UUID, facts_ziphandle, 
             with facts_ziphandle.open(company_filename) as company_fh:
                 company_data = json.load(company_fh)
                 if "facts" in company_data:
-                    # logger.info(f"TODO: processing facts for CIK {cik}") # TODO
                     new_accn_nos: set[str] = new_accn_nos_map[cik]
                     for reportprefix in company_data["facts"]:
                         report_id = updated_report_prefixes_map[reportprefix]
