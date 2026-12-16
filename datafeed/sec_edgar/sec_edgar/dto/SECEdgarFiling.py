@@ -22,6 +22,7 @@ class SECEdgarFiling(Base):
 
     # NOTE (JS): I've found an instance of an accession number for two ciks.
     #            For this reason I've added cik to the primary key.
+    # EG: See accession number 0001045810-26-000008
     cik                   = Column(BigInteger , primary_key=True)
     accessionNumber       = Column(CHAR(20)   , primary_key=True)
     filingDate            = Column(Date       , nullable=False)
