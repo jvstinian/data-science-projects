@@ -34,3 +34,11 @@ exclude = ["tests*"]
 
 [tool.setuptools.dynamic]
 version = {attr = "sec_edgar.__version__"}
+
+[dependency-groups]
+tests = [
+    "pytest",
+    "black",
+    "flake8",
+    "autopep8",
+]
