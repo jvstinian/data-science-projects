@@ -43,16 +43,3 @@ class SECEdgarReportedValuesErrors(Base):
             f"error_desc='{self.error_desc}',"
             ")>"
         )
-
-    # @classmethod
-    # def from_dict(cls, job_id: uuid.UUID, cik: int, report_id: int, metric_id: int, unit_id: int, error_desc: str, valinfo: dict):
-    #     return cls(
-    #         jobId=job_id,
-    #         cik=cik,
-    #         accn=valinfo["accn"],
-    #         report_id=report_id,
-    #         metric_id=metric_id,
-    #         unit_id=unit_id,
-    #         desc=error_desc,
-    #     )
-

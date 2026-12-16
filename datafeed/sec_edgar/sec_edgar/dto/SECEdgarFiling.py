@@ -61,19 +61,6 @@ class SECEdgarFiling(Base):
 
     @classmethod
     def from_dict_list(cls, job_id: uuid.UUID, cik: int, recentfilings: dict):
-        # key_map = {
-        #     "accessionNumber": "accessionNumber",
-        #     "filingDate": "filingDate",
-        #     "reportDate": "reportDate",
-        #     "acceptanceDateTime": "acceptanceDateTime",
-        #     "act": "act",
-        #     "form": "form",
-        #     "fileNumber": "fileNumber",
-        #     "filmNumber": "filmNumber",
-        #     "items": "items",
-        #     "core_type": "core_type",
-        #     "size": "size",
-        # }
         filing_fields = [
             "accessionNumber",
             "filingDate",
@@ -105,18 +92,9 @@ class SECEdgarFiling(Base):
                 d["reportDate"] = None
             else:
                 d["reportDate"] = date.fromisoformat(d["reportDate"])
-            # if k in ["items", "filmNumber"]:
-            #     if d[k] == "":
-            #         d[k] = None
 
             if d["size"] == "":
                 d["size"] = None
-            # else:
-            #     try:
-            #         d[k] = int(d[k])
-            #     except (ValueError, TypeError):
-            #         logger.error(f"For CIK {cik}, the value {d[k]} for key {k} is not an integer")
-            #         d[k] = None
 
             if d["isXBRLNumeric"] == "":
                 d["isXBRLNumeric"] = None

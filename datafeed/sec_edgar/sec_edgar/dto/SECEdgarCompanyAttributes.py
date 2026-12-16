@@ -89,7 +89,6 @@ class SECEdgarCompanyAttributes(Base):
         adj_data = { k: data[key_map[k]] for k in key_map }
 
         adj_data["cik"] = int(data["cik"].lstrip("0"))
-        # adj_data["ein"] = int(data["ein"]) if data["ein"] != "" else None
         adj_data["sic"] = int(data["sic"]) if data["sic"] != "" else None
 
         return cls(jobId=job_id, **adj_data)

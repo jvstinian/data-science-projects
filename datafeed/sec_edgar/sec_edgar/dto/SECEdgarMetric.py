@@ -13,7 +13,7 @@ class SECEdgarMetric(Base):
 
     metric_id   = Column(Integer, Identity(start=100, increment=1), primary_key=True)
     metric      = Column(String(256) , nullable=False)
-    label       = Column(String(1024) , nullable=True)
+    label       = Column(String(1024), nullable=True)
     description = Column(String(4096), nullable=True)
 
     def __repr__(self):
