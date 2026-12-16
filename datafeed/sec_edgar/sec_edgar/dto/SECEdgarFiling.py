@@ -1,10 +1,10 @@
 from sec_edgar.config import ENVIRONMENT
 from sec_edgar.logs import get_level_from_environment, setup_logging, get_logger
-from sqlalchemy import Column, String, Boolean, Integer, BigInteger, Date, DateTime, func, ForeignKey, ForeignKeyConstraint
+from sqlalchemy import Column, String, Boolean, BigInteger, Date, DateTime, func, ForeignKeyConstraint
 from sqlalchemy.types import CHAR
 from sqlalchemy.dialects.postgresql import UUID
 from sec_edgar.dto.base import Base
-from sec_edgar.dto.SECEdgarCompany import SECEdgarCompany
+from sec_edgar.dto.SECEdgarCompany import SECEdgarCompany  # noqa: F401
 
 import uuid
 from datetime import date
@@ -13,6 +13,7 @@ from datetime import date
 logger = get_logger("sec-edgar-dto-filing")
 
 setup_logging(level=get_level_from_environment(ENVIRONMENT))
+
 
 class SECEdgarFiling(Base):
     __tablename__ = "filings"
@@ -23,22 +24,22 @@ class SECEdgarFiling(Base):
     # NOTE (JS): I've found an instance of an accession number for two ciks.
     #            For this reason I've added cik to the primary key.
     # EG: See accession number 0001045810-26-000008
-    cik                   = Column(BigInteger , primary_key=True)
-    accessionNumber       = Column(CHAR(20)   , primary_key=True)
-    filingDate            = Column(Date       , nullable=False)
-    reportDate            = Column(Date       , nullable=True)
-    acceptanceDateTime    = Column(DateTime   , nullable=False)
-    act                   = Column(String(16) , nullable=True)
-    form                  = Column(String(32) , nullable=False)
-    fileNumber            = Column(String(512), nullable=True)
-    filmNumber            = Column(String(512), nullable=True)
-    items                 = Column(String(128), nullable=True)
-    core_type             = Column(String(32) , nullable=True)
-    size                  = Column(BigInteger , nullable=True)
-    isXBRL                = Column(Boolean    , nullable=False)
-    isInlineXBRL          = Column(Boolean    , nullable=False)
-    isXBRLNumeric         = Column(Boolean    , nullable=True)
-    primaryDocument       = Column(String(128), nullable=False)
+    cik = Column(BigInteger, primary_key=True)
+    accessionNumber = Column(CHAR(20), primary_key=True)
+    filingDate = Column(Date, nullable=False)
+    reportDate = Column(Date, nullable=True)
+    acceptanceDateTime = Column(DateTime, nullable=False)
+    act = Column(String(16), nullable=True)
+    form = Column(String(32), nullable=False)
+    fileNumber = Column(String(512), nullable=True)
+    filmNumber = Column(String(512), nullable=True)
+    items = Column(String(128), nullable=True)
+    core_type = Column(String(32), nullable=True)
+    size = Column(BigInteger, nullable=True)
+    isXBRL = Column(Boolean, nullable=False)
+    isInlineXBRL = Column(Boolean, nullable=False)
+    isXBRLNumeric = Column(Boolean, nullable=True)
+    primaryDocument = Column(String(128), nullable=False)
     primaryDocDescription = Column(String(128), nullable=False)
 
     __table_args__ = (

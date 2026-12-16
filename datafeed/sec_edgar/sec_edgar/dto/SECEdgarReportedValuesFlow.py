@@ -1,18 +1,19 @@
 from sec_edgar.config import ENVIRONMENT
 from sec_edgar.logs import get_level_from_environment, setup_logging, get_logger
-from sqlalchemy import Column, String, Integer, BigInteger, Date, DateTime, func, ForeignKeyConstraint
+from sqlalchemy import Column, Integer, BigInteger, Date, DateTime, func, ForeignKeyConstraint
 from sqlalchemy.types import CHAR
 from sqlalchemy.dialects.postgresql import UUID
 from sec_edgar.dto.base import Base
-from sec_edgar.dto.SECEdgarCompany import SECEdgarCompany
+from sec_edgar.dto.SECEdgarCompany import SECEdgarCompany  # noqa: F401
 
-import uuid
 from datetime import date
+import uuid
 
 
 logger = get_logger("sec-edgar-dto-reported-values-flow")
 
 setup_logging(level=get_level_from_environment(ENVIRONMENT))
+
 
 class SECEdgarReportedValuesFlow(Base):
     __tablename__ = "reported_values_flow"
@@ -20,14 +21,14 @@ class SECEdgarReportedValuesFlow(Base):
     jobId = Column(UUID(as_uuid=True), nullable=False)
     createdAt = Column(DateTime, default=func.now())
 
-    cik       = Column(BigInteger, primary_key=True)
-    accn      = Column(CHAR(20)  , primary_key=True)
-    report_id = Column(Integer   , primary_key=True)
-    metric_id = Column(Integer   , primary_key=True)
-    unit_id   = Column(Integer   , primary_key=True)
-    start     = Column(Date      , primary_key=True)
-    end       = Column(Date      , primary_key=True)
-    val       = Column(BigInteger, nullable=False)
+    cik = Column(BigInteger, primary_key=True)
+    accn = Column(CHAR(20), primary_key=True)
+    report_id = Column(Integer, primary_key=True)
+    metric_id = Column(Integer, primary_key=True)
+    unit_id = Column(Integer, primary_key=True)
+    start = Column(Date, primary_key=True)
+    end = Column(Date, primary_key=True)
+    val = Column(BigInteger, nullable=False)
 
     __table_args__ = (
         ForeignKeyConstraint(
@@ -58,7 +59,12 @@ class SECEdgarReportedValuesFlow(Base):
         val = int(valinfo["val"])
         if (val < (-2**63)) or (val > (2**63 - 1)):
             accn = valinfo["accn"]
-            logger.error(f"Value {val} for CIK {cik}, accn {accn}, report ID {report_id}, metric ID {metric_id}, and unit ID {unit_id} can not be represented with a BigInteger")
+            logger.error(
+                (
+                    f"Value {val} for CIK {cik}, accn {accn}, report ID {report_id}, metric ID {metric_id}, "
+                    f"and unit ID {unit_id} can not be represented with a BigInteger"
+                )
+            )
             return False
         return True
 

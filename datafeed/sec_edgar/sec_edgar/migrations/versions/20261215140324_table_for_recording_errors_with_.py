@@ -6,7 +6,6 @@ Create Date: 2026-12-15 14:03:24.381086+00:00
 
 """
 from alembic import op
-import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
@@ -20,15 +19,15 @@ def upgrade():
     op.execute(
         """
     CREATE TABLE reported_values_errors (
-            "jobId" UUID NOT NULL, 
-            "createdAt" TIMESTAMP WITHOUT TIME ZONE, 
+            "jobId" UUID NOT NULL,
+            "createdAt" TIMESTAMP WITHOUT TIME ZONE,
             error_id SERIAL NOT NULL,
-            cik BIGINT, 
-            accn CHAR(20) NOT NULL, 
-            report_id INTEGER NOT NULL, 
-            metric_id INTEGER NOT NULL, 
-            unit_id INTEGER NOT NULL, 
-            error_desc VARCHAR(512) NOT NULL, 
+            cik BIGINT,
+            accn CHAR(20) NOT NULL,
+            report_id INTEGER NOT NULL,
+            metric_id INTEGER NOT NULL,
+            unit_id INTEGER NOT NULL,
+            error_desc VARCHAR(512) NOT NULL,
             PRIMARY KEY (error_id),
             CONSTRAINT reported_values_errors_cik_fkey FOREIGN KEY(cik) REFERENCES companies (cik)
     )
@@ -42,4 +41,3 @@ def downgrade():
     DROP TABLE reported_values_errors;
         """
     )
-

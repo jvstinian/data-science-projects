@@ -1,8 +1,7 @@
 from sec_edgar.config import ENVIRONMENT
 from sec_edgar.logs import get_level_from_environment, setup_logging, get_logger
-from sqlalchemy.ext.declarative import declarative_base
-from sqlalchemy import Column, Boolean, Text, String, Numeric, SmallInteger, Integer, BigInteger, Date, DateTime, func
-from sqlalchemy.types import ARRAY, CHAR
+from sqlalchemy import Column, Boolean, String, SmallInteger, BigInteger, DateTime, func
+from sqlalchemy.types import CHAR
 from sqlalchemy.dialects.postgresql import UUID
 from sec_edgar.dto.base import Base
 
@@ -13,36 +12,37 @@ logger = get_logger("sec-edgar-dto-company-attributes")
 
 setup_logging(level=get_level_from_environment(ENVIRONMENT))
 
+
 class SECEdgarCompanyAttributes(Base):
     __tablename__ = "company_attributes"
 
     jobId = Column(UUID(as_uuid=True), default=uuid.uuid4, primary_key=True)
     createdAt = Column(DateTime, default=func.now())
 
-    cik                = Column(BigInteger  , primary_key=True)
-    entityType         = Column(String(32)  , nullable=False)
-    sic                = Column(SmallInteger, nullable=True)
-    sicDescription     = Column(String(256) , nullable=False)
-    ownerOrg           = Column(String(64)  , nullable=True)
-    insdr_trans_owner  = Column(Boolean     , nullable=False)
-    insdr_trans_issuer = Column(Boolean     , nullable=False)
-    name               = Column(String(256) , nullable=False)
+    cik = Column(BigInteger, primary_key=True)
+    entityType = Column(String(32), nullable=False)
+    sic = Column(SmallInteger, nullable=True)
+    sicDescription = Column(String(256), nullable=False)
+    ownerOrg = Column(String(64), nullable=True)
+    insdr_trans_owner = Column(Boolean, nullable=False)
+    insdr_trans_issuer = Column(Boolean, nullable=False)
+    name = Column(String(256), nullable=False)
 
-    category           = Column(String(256) , nullable=False)
-    fiscalYearEnd      = Column(CHAR(4)     , nullable=True)
- 
-    state_incorp       = Column(CHAR(2)     , nullable=False)
-    state_incorp_desc  = Column(String(128) , nullable=False)
-    ein                = Column(String(16)  , nullable=True)
+    category = Column(String(256), nullable=False)
+    fiscalYearEnd = Column(CHAR(4), nullable=True)
 
-    active             = Column(Boolean     , default=True, nullable=False)
+    state_incorp = Column(CHAR(2), nullable=False)
+    state_incorp_desc = Column(String(128), nullable=False)
+    ein = Column(String(16), nullable=True)
+
+    active = Column(Boolean, default=True, nullable=False)
 
     # Other fields not included:
     # * lei
     # * description
     # * website
     # * investorWebsite
-    # 
+    #
     # I've looked at the data, and lei appears to be rarely populated.
     # description, website, and investorWebsite appear to never be populated.
 
@@ -65,11 +65,11 @@ class SECEdgarCompanyAttributes(Base):
         if len(data["stateOfIncorporation"]) > 2:
             cik = data['cik']
             soc = data['stateOfIncorporation']
-            logger.error("stateOfIncorporation {soc} for cik {cik} is more than 2 characters")
+            logger.error(f"stateOfIncorporation {soc} for cik {cik} is more than 2 characters")
         if len(data["stateOfIncorporationDescription"]) > 128:
             cik = data['cik']
             socdesc = data['stateOfIncorporationDescription']
-            logger.error("stateOfIncorporationDescription {socdesc} for cik {cik} is more than 128 characters")
+            logger.error(f"stateOfIncorporationDescription {socdesc} for cik {cik} is more than 128 characters")
 
         key_map = {
             "cik": "cik",
@@ -86,7 +86,7 @@ class SECEdgarCompanyAttributes(Base):
             "state_incorp_desc": "stateOfIncorporationDescription",
             "ein": "ein",
         }
-        adj_data = { k: data[key_map[k]] for k in key_map }
+        adj_data = {k: data[key_map[k]] for k in key_map}
 
         adj_data["cik"] = int(data["cik"].lstrip("0"))
         adj_data["sic"] = int(data["sic"]) if data["sic"] != "" else None

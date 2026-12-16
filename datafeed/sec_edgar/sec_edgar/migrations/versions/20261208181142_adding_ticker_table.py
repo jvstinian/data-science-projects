@@ -6,7 +6,6 @@ Create Date: 2026-12-08 18:11:42.400532+00:00
 
 """
 from alembic import op
-import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
@@ -20,14 +19,14 @@ def upgrade():
     op.execute(
         """
     CREATE TABLE tickers (
-        "jobId" UUID NOT NULL, 
-        "createdAt" TIMESTAMP WITHOUT TIME ZONE, 
-        ticker_id SERIAL NOT NULL, 
-        cik BIGINT NOT NULL, 
-        ticker VARCHAR(16) NOT NULL, 
-        exchange VARCHAR(16) NOT NULL, 
-        active BOOLEAN NOT NULL, 
-        PRIMARY KEY (ticker_id), 
+        "jobId" UUID NOT NULL,
+        "createdAt" TIMESTAMP WITHOUT TIME ZONE,
+        ticker_id SERIAL NOT NULL,
+        cik BIGINT NOT NULL,
+        ticker VARCHAR(16) NOT NULL,
+        exchange VARCHAR(16) NOT NULL,
+        active BOOLEAN NOT NULL,
+        PRIMARY KEY (ticker_id),
         CONSTRAINT tickers_cik_fkey FOREIGN KEY(cik) REFERENCES companies (cik)
     );
     CREATE INDEX ix_tickers_cik ON tickers (cik)

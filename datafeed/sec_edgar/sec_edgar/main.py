@@ -14,7 +14,7 @@ from sec_edgar.transform.Submissions import (
     processCompanySubmissionsFromZipfile, getCIKsFromZipfile
 )
 from sec_edgar.transform.CompanyFacts import (
-        preprocessFieldIdsFromZipfile, processCompanyFactsFromZipfile
+    preprocessFieldIdsFromZipfile, processCompanyFactsFromZipfile
 )
 
 
@@ -30,7 +30,7 @@ def batchExtractSECEdgarData(submissions_filename: str, facts_filename: str, inp
     session = Session()
     # rollbak from previous failed sessions
     session.rollback()
- 
+
     with zipfile.ZipFile(submissions_filename, "r") as submissions_ziphandle:
         with zipfile.ZipFile(facts_filename, "r") as facts_ziphandle:
             sbmsn_ciks = getCIKsFromZipfile(submissions_ziphandle)
@@ -58,7 +58,7 @@ def batchExtractSECEdgarData(submissions_filename: str, facts_filename: str, inp
                     except Exception as ex:
                         logger.error(f"Caught error during commit: {ex}\nRolling back")
                         session.rollback()
-            
+
             ciks2 = list(set(ciks) & (set(sbmsn_ciks) - set(facts_ciks)))
             ciks_chunks = list(batched(ciks2, 20000))
             num_chunks = len(ciks_chunks)
@@ -79,12 +79,11 @@ def batchExtractSECEdgarData(submissions_filename: str, facts_filename: str, inp
                         logger.error(f"Caught error during commit: {ex}")
                         logger.error("Rolling back")
                         session.rollback()
-            
 
     session.close()
-    
+
     logger.info("batchExtractSECEdgarData: completed")
-    
+
 
 def main_cli():
     logger.info("main_cli starting")
@@ -116,8 +115,8 @@ def main_cli():
     args = parser.parse_args()
     ciks = args.ciks
     if (
-        ((args.submissions_file is not None) and (args.companyfacts_file is     None)) or 
-        ((args.submissions_file is     None) and (args.companyfacts_file is not None))
+        ((args.submissions_file is not None) and (args.companyfacts_file is None)) or
+        ((args.submissions_file is None) and (args.companyfacts_file is not None))
     ):
         logger.error(
             "If one of the SEC files (submissions or company facts) is specified"
@@ -143,7 +142,7 @@ def main_cli():
             submissions_filename = Path(tmpdir).joinpath("submissions.zip")
             logger.info(f"Downloading {submissions_url} to {submissions_filename}")
             req = urllib.request.Request(
-                submissions_url, 
+                submissions_url,
                 headers=custom_headers
             )
             with urllib.request.urlopen(req) as response, open(submissions_filename, "wb") as outfile:
@@ -153,7 +152,7 @@ def main_cli():
             facts_filename = Path(tmpdir).joinpath("companyfacts.zip")
             logger.info(f"Downloading {facts_url} to {facts_filename}")
             req = urllib.request.Request(
-                facts_url, 
+                facts_url,
                 headers=custom_headers
             )
             with urllib.request.urlopen(req) as response, open(facts_filename, "wb") as outfile:
@@ -166,4 +165,3 @@ def main_cli():
 
 if __name__ == "__main__":
     main_cli()
-

@@ -1,8 +1,6 @@
-from sqlalchemy import Column, Text, String, Numeric, Integer, DateTime, func, Identity
+from sqlalchemy import Column, String, Integer, DateTime, func, Identity
 from sqlalchemy.dialects.postgresql import UUID
 from sec_edgar.dto.base import Base
-
-import uuid
 
 
 class SECEdgarMetric(Base):
@@ -11,9 +9,9 @@ class SECEdgarMetric(Base):
     jobId = Column(UUID(as_uuid=True), nullable=False)
     createdAt = Column(DateTime, default=func.now())
 
-    metric_id   = Column(Integer, Identity(start=100, increment=1), primary_key=True)
-    metric      = Column(String(256) , nullable=False)
-    label       = Column(String(1024), nullable=True)
+    metric_id = Column(Integer, Identity(start=100, increment=1), primary_key=True)
+    metric = Column(String(256), nullable=False)
+    label = Column(String(1024), nullable=True)
     description = Column(String(4096), nullable=True)
 
     def __repr__(self):
@@ -24,4 +22,3 @@ class SECEdgarMetric(Base):
             f"metric='{self.metric}',"
             "...)>"
         )
-

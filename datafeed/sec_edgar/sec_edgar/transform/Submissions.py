@@ -7,11 +7,10 @@ from sec_edgar.dto.SECEdgarTicker import SECEdgarTicker
 from sec_edgar.writer.SECEdgarJobIdWriter import createNewDataVersionId
 
 import uuid
-import zipfile
 import json
 import re
 from collections import defaultdict
-from datetime import date, timedelta
+from datetime import date
 
 
 logger = get_logger("sec-edgar-transform-submissions")
@@ -27,14 +26,19 @@ def getCIKsFromZipfile(ziphandle) -> list[int]:
             ret.append(int(cik_match.group(1).lstrip("0")))
     return ret
 
+
 def processCompanySubmissionsFromZipfile(session, submission_ziphandle: str, ciks: set[int]) -> tuple[uuid.UUID, dict[int, set[str]]]:
     job_id = createNewDataVersionId(session)
 
     prev_company_attributes = session.query(SECEdgarCompanyAttributes).all()
     logger.debug(f"Found {len(prev_company_attributes)} company attributes records")
-    prev_company_attr_ids = [ attr.cik for attr in prev_company_attributes ]
+    prev_company_attr_ids = [attr.cik for attr in prev_company_attributes]
 
-    cik_accn_nos = session.query(SECEdgarFiling.cik, SECEdgarFiling.accessionNumber, SECEdgarFiling.filingDate).filter(SECEdgarFiling.cik.in_(ciks)).all()
+    cik_accn_nos = session.query(
+        SECEdgarFiling.cik,
+        SECEdgarFiling.accessionNumber,
+        SECEdgarFiling.filingDate).filter(
+        SECEdgarFiling.cik.in_(ciks)).all()
     prev_accn_nos_map = defaultdict(set)
     last_obs_filing_date_map = {}
     for accn_no_tuple in cik_accn_nos:
@@ -51,10 +55,10 @@ def processCompanySubmissionsFromZipfile(session, submission_ziphandle: str, cik
             last_obs_filing_date_map[cik] = accn_no_tuple[2]
 
     prev_tickers = (
-            session.query(SECEdgarTicker)
-                   .where(SECEdgarTicker.active)
-                   .order_by(SECEdgarTicker.cik, SECEdgarTicker.exchange, SECEdgarTicker.ticker)
-                   .all()
+        session.query(SECEdgarTicker)
+        .where(SECEdgarTicker.active)
+        .order_by(SECEdgarTicker.cik, SECEdgarTicker.exchange, SECEdgarTicker.ticker)
+        .all()
     )
 
     prev_tickers_map = defaultdict(list)
@@ -92,7 +96,7 @@ def processCompanySubmissionsFromZipfile(session, submission_ziphandle: str, cik
                             company_submissions.get("tickers", [])
                         )
                     )
-        
+
                 recent_filing_records = SECEdgarFiling.from_dict_list(
                     job_id=job_id,
                     cik=cattr.cik,
@@ -106,7 +110,7 @@ def processCompanySubmissionsFromZipfile(session, submission_ziphandle: str, cik
                     # in the previously downloaded data set.
                     if (last_obs_filing_date is not None and (filing.filingDate < last_obs_filing_date)):
                         break
-                    
+
                     # NOTE (JS): Since we've added the last_observed_filing_date logic, it is probably
                     #            possible to improve the following logic.
                     #            We now only need to track those accession numbers that occur exactly
@@ -129,7 +133,7 @@ def processCompanySubmissionsFromZipfile(session, submission_ziphandle: str, cik
                 filing_from = additional_file_info["filingFrom"]
                 filing_to = additional_file_info["filingTo"]
                 # I'm seeing some overlapping accession numbers in the previous submission file
-                acc_accn_nos = prev_accn_nos | set([ filing.accessionNumber for filing in filing_records ])
+                acc_accn_nos = prev_accn_nos | set([filing.accessionNumber for filing in filing_records])
                 logger.info(f"Processing addition file {additional_filename} with count {filing_count} from {filing_from} to {filing_to}")
                 with submission_ziphandle.open(additional_filename) as filing_fh:
                     company_filings = json.load(filing_fh)
@@ -168,4 +172,3 @@ def processCompanySubmissionsFromZipfile(session, submission_ziphandle: str, cik
         new_accn_nos_map[rec.cik].add(rec.accessionNumber)
 
     return job_id, new_accn_nos_map
-
