@@ -11,11 +11,9 @@ from sec_edgar.config import ENVIRONMENT, EDGAR_BULK_DATA_URL, EDGAR_XBRL_URL
 from sec_edgar.logs import get_level_from_environment, setup_logging, get_logger
 from sec_edgar.db.session import migrate, engine
 from sec_edgar.transform.Submissions import (
-    processCompanySubmissions, getCIKs,
     processCompanySubmissionsFromZipfile, getCIKsFromZipfile
 )
 from sec_edgar.transform.CompanyFacts import (
-        preprocessFieldIds, processCompanyFacts,
         preprocessFieldIdsFromZipfile, processCompanyFactsFromZipfile
 )
 
