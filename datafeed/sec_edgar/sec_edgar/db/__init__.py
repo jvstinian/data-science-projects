@@ -7,7 +7,6 @@ from .session import get_sqlalchemy_connection
 
 from sec_edgar.logs import get_logger
 
-
 logger = get_logger("sec-edgar-datafeed")
 
 
