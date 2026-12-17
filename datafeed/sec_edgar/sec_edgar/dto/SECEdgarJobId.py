@@ -6,6 +6,7 @@ import uuid
 
 Base = declarative_base()
 
+
 class SECEdgarJobId(Base):
     __tablename__ = "job_ids"
 
