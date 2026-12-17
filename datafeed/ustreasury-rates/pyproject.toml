@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ustreasury-rates-datafeed"
+authors = [
+    {name = "Justin Smith", email = "jvstinian@gmail.com"}
+]
+maintainers = [
+    {name = "Justin Smith", email = "jvstinian@gmail.com"}
+]
+description = "US Treasury Rates Data Feed"
+readme = "README.md"
+requires-python = ">=3.13"
+keywords = ["USTreasury", "data-processing"]
+license = "MIT"
+classifiers = [
+    "Programming Language :: Python :: 3",
+]
+dependencies = [
+    "alembic",
+    "sqlalchemy",
+]
+dynamic = ["version"]
+
+[project.scripts]
+ustreasury-rates-datafeed = "ustreasury.main:main_cli"
+
+[tool.setuptools.packages.find]
+where = ["./"]
+include = ["ustreasury_rates*"]
+exclude = ["tests*"]
+
+[tool.setuptools.dynamic]
+version = {attr = "ustreasury_rates.__version__"}
+
+[dependency-groups]
+tests = [
+    "pytest",
+    "black",
+    "flake8",
+    "autopep8",
+]
