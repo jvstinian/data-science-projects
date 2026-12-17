@@ -4,8 +4,8 @@ from sqlalchemy.dialects.postgresql import UUID
 
 import uuid
 
-
 Base = declarative_base()
+
 
 class JobId(Base):
     __tablename__ = "job_ids"
