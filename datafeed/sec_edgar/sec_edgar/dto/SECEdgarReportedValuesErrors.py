@@ -1,10 +1,8 @@
-from sqlalchemy import Column, String, Integer, BigInteger, DateTime, func, ForeignKey, ForeignKeyConstraint
+from sqlalchemy import Column, String, Integer, BigInteger, DateTime, func, ForeignKeyConstraint
 from sqlalchemy.types import CHAR
 from sqlalchemy.dialects.postgresql import UUID
 from sec_edgar.dto.base import Base
-from sec_edgar.dto.SECEdgarCompany import SECEdgarCompany
-
-import uuid
+from sec_edgar.dto.SECEdgarCompany import SECEdgarCompany  # noqa: F401
 
 
 class SECEdgarReportedValuesErrors(Base):
@@ -13,21 +11,15 @@ class SECEdgarReportedValuesErrors(Base):
     jobId = Column(UUID(as_uuid=True), nullable=False)
     createdAt = Column(DateTime, default=func.now())
 
-    error_id   = Column(Integer    , primary_key=True)
-    cik        = Column(BigInteger , nullable=False)
-    accn       = Column(CHAR(20)   , nullable=False)
-    report_id  = Column(Integer    , nullable=False)
-    metric_id  = Column(Integer    , nullable=False)
-    unit_id    = Column(Integer    , nullable=False)
+    error_id = Column(Integer, primary_key=True)
+    cik = Column(BigInteger, nullable=False)
+    accn = Column(CHAR(20), nullable=False)
+    report_id = Column(Integer, nullable=False)
+    metric_id = Column(Integer, nullable=False)
+    unit_id = Column(Integer, nullable=False)
     error_desc = Column(String(512), nullable=False)
 
-    __table_args__ = (
-        ForeignKeyConstraint(
-            ["cik"],
-            ["companies.cik"],
-            name="reported_values_errors_cik_fkey"
-        ),
-    )
+    __table_args__ = (ForeignKeyConstraint(["cik"], ["companies.cik"], name="reported_values_errors_cik_fkey"),)
 
     def __repr__(self):
         return (
