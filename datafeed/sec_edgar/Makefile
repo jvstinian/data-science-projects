@@ -20,8 +20,7 @@ lint: # lints all files
 
 fix:
 	@../scripts/run-standard-formatter.sh
-
-#	@../scripts/run-python-formatter.sh
+	@../scripts/run-python-formatter.sh
 
 
 test: clean lint unit    # runs all tests

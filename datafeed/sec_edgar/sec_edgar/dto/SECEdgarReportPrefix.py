@@ -1,8 +1,6 @@
-from sqlalchemy import Column, Text, String, Numeric, Integer, DateTime, func, Identity
+from sqlalchemy import Column, String, Integer, DateTime, func, Identity
 from sqlalchemy.dialects.postgresql import UUID
 from sec_edgar.dto.base import Base
-
-import uuid
 
 
 class SECEdgarReportPrefix(Base):
@@ -11,7 +9,7 @@ class SECEdgarReportPrefix(Base):
     jobId = Column(UUID(as_uuid=True), nullable=False)
     createdAt = Column(DateTime, default=func.now())
 
-    report_id    = Column(Integer, Identity(start=10, increment=1), primary_key=True)
+    report_id = Column(Integer, Identity(start=10, increment=1), primary_key=True)
     reportprefix = Column(String(16))
 
     def __repr__(self):
