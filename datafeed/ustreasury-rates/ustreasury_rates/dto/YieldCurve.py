@@ -2,9 +2,6 @@ from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy import Column, String, Integer, Double, Date, DateTime, func
 from sqlalchemy.dialects.postgresql import UUID
 
-import uuid
-
-
 Base = declarative_base()
 
 
