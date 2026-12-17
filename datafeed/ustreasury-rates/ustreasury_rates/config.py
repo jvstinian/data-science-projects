@@ -1,4 +1,4 @@
-# sec_edgar/config.py
+# ustreasury_rates/config.py
 import os
 from sqlalchemy.engine.url import URL
 
@@ -34,7 +34,5 @@ DATABASE_URL: URL = URL(
     "postgresql+psycopg2", username=DB_USER, password=DB_PASS, host=DB_HOST, port=DB_PORT, database=DB_NAME, query={"sslmode": DB_SSL}
 )
 
-# TODO
-# SEC Edgar API bulk data base URL
-# EDGAR_XBRL_URL = "https://www.sec.gov/Archives/edgar/daily-index/xbrl"
-# EDGAR_BULK_DATA_URL = "https://www.sec.gov/Archives/edgar/daily-index/bulkdata"
+# US Treasury Rate rate data base URL
+USTREASURY_RATE_URL = "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml"

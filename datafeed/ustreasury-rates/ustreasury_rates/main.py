@@ -5,23 +5,18 @@ import tempfile
 from pathlib import Path
 import urllib.request
 import shutil
-from ustreasury_rates.config import ENVIRONMENT # , EDGAR_BULK_DATA_URL, EDGAR_XBRL_URL
+import json
+# from urllib import request
+from urllib.parse import quote, urlencode
+from datetime import date, datetime
+import time
+import xml.etree.ElementTree as ET
+
+from ustreasury_rates.config import ENVIRONMENT, USTREASURY_RATE_URL
 from ustreasury_rates.logs import get_level_from_environment, setup_logging, get_logger
 from ustreasury_rates.db.session import migrate, engine
 from ustreasury_rates.dto.JobId import JobId
 from ustreasury_rates.dto.YieldCurve import YieldCurve
-# from sec_edgar.transform.Submissions import (
-#     processCompanySubmissions, getCIKs,
-#     processCompanySubmissionsFromZipfile, getCIKsFromZipfile
-# )
-import json
-from urllib import request
-from urllib.parse import quote, urlencode
-from datetime import date, datetime
-import time
-# import datetime
-
-import xml.etree.ElementTree as ET
 
 
 logger = get_logger("ustreasury-rates-datafeed")
@@ -99,7 +94,7 @@ def extractLoadYieldCurveFromFile(job_id: uuid.UUID, filename: str) -> list[Yiel
 
 def extractLoadYieldCurveFromHistoryPage(job_id: uuid.UUID, page: int) -> list[YieldCurve]:
     records = []
-    url = f"https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value=all&page={page}"
+    url = f"{USTREASURY_RATE_URL}?data=daily_treasury_yield_curve&field_tdr_date_value=all&page={page}"
 
     with tempfile.TemporaryDirectory(prefix="ustreasury_rates_") as tmpdir:
         # submissions_url = f"{EDGAR_BULK_DATA_URL}/submissions.zip"
@@ -109,7 +104,7 @@ def extractLoadYieldCurveFromHistoryPage(job_id: uuid.UUID, page: int) -> list[Y
             url, 
             # headers=custom_headers
         )
-        req = request.Request(url)
+        req = urllib.request.Request(url)
         
         with urllib.request.urlopen(req) as response, open(filename, "wb") as outfile:
             shutil.copyfileobj(response, outfile)
@@ -121,7 +116,7 @@ def extractLoadYieldCurveFromHistoryPage(job_id: uuid.UUID, page: int) -> list[Y
 
 def extractLoadYieldCurveForMonth(job_id: uuid.UUID, yyyymm: int) -> list[YieldCurve]:
     records = []
-    url = f"https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value_month={yyyymm}"
+    url = f"{USTREASURY_RATE_URL}?data=daily_treasury_yield_curve&field_tdr_date_value_month={yyyymm}"
 
     with tempfile.TemporaryDirectory(prefix="ustreasury_rates_") as tmpdir:
         # submissions_url = f"{EDGAR_BULK_DATA_URL}/submissions.zip"
@@ -131,7 +126,7 @@ def extractLoadYieldCurveForMonth(job_id: uuid.UUID, yyyymm: int) -> list[YieldC
             url,
             # headers=custom_headers
         )
-        req = request.Request(url)
+        req = urllib.request.Request(url)
         
         with urllib.request.urlopen(req) as response, open(filename, "wb") as outfile:
             shutil.copyfileobj(response, outfile)
