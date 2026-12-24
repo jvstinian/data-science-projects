@@ -5,9 +5,7 @@ import tempfile
 from pathlib import Path
 import urllib.request
 import shutil
-import json
-# from urllib import request
-from urllib.parse import quote, urlencode
+import uuid
 from datetime import date, datetime
 import time
 import xml.etree.ElementTree as ET
@@ -18,10 +16,10 @@ from ustreasury_rates.db.session import migrate, engine
 from ustreasury_rates.dto.JobId import JobId
 from ustreasury_rates.dto.YieldCurve import YieldCurve
 
-
 logger = get_logger("ustreasury-rates-datafeed")
 
 setup_logging(level=get_level_from_environment(ENVIRONMENT))
+
 
 def createNewDataVersionId(session) -> uuid.UUID:
     new_job_id = JobId()
@@ -38,30 +36,27 @@ def extractLoadYieldCurveFromFile(job_id: uuid.UUID, filename: str) -> list[Yiel
         tree = ET.parse(fh)
         # Rewind the file and read the namespaces
         fh.seek(0)
-        namespaces = {
-            prefix: uri 
-            for event, (prefix, uri) in ET.iterparse(fh, events=['start-ns'])
-        }
-    
+        namespaces = {prefix: uri for event, (prefix, uri) in ET.iterparse(fh, events=["start-ns"])}
+
     root = tree.getroot()
 
-    for entry in root.findall('entry', namespaces):
-        for content in entry.findall('content', namespaces):
+    for entry in root.findall("entry", namespaces):
+        for content in entry.findall("content", namespaces):
             for props in content:
-                record_id = None 
+                record_id = None
                 curve_date = None
                 metrics = []
                 for prop in props:
-                    proptag_ns = namespaces['d']
-                    proptag_ns_len = len(proptag_ns) + 2 # + 2 for curly braces
-                    attrib_ns = namespaces['m']
+                    proptag_ns = namespaces["d"]
+                    proptag_ns_len = len(proptag_ns) + 2  # + 2 for curly braces
+                    attrib_ns = namespaces["m"]
                     # print(f"{prop.tag[proptag_ns_len:]}: {prop.text}")
                     # We have to use {{ and }} for a single bracket and {attrib_ns} to interpolate
                     # the value between the brackets.
                     # print("prop attrib: ", prop.attrib[f"{{{attrib_ns}}}type"])
                     proptag_adj = prop.tag[proptag_ns_len:]
                     if proptag_adj == "NEW_DATE":
-                        assert(prop.attrib[f"{{{attrib_ns}}}type"] == "Edm.DateTime")
+                        assert prop.attrib[f"{{{attrib_ns}}}type"] == "Edm.DateTime"
                         # recd["date"] = datetime.fromisoformat(prop.text)
                         curve_date = datetime.fromisoformat(prop.text).date()
                     elif proptag_adj == "Id":
@@ -69,17 +64,16 @@ def extractLoadYieldCurveFromFile(job_id: uuid.UUID, filename: str) -> list[Yiel
                         # recd["feed_id"] = int(prop.text)
                         record_id = int(prop.text)
                     else:
-                        assert(prop.attrib[f"{{{attrib_ns}}}type"] == "Edm.Double")
+                        assert prop.attrib[f"{{{attrib_ns}}}type"] == "Edm.Double"
                         # recd[proptag_adj] = float(prop.text)
-                        metrics.append(
-                            (proptag_adj, float(prop.text))
-                        )
+                        metrics.append((proptag_adj, float(prop.text)))
                 # if record_id >= 0 and (curve_date is not None)
                 if curve_date is not None:
                     for metric_record in metrics:
                         records.append(
                             YieldCurve(
-                                job_id=job_id, curve_date=curve_date,
+                                job_id=job_id,
+                                curve_date=curve_date,
                                 record_id=record_id,
                                 rate_id=metric_record[0],
                                 rate=metric_record[1],
@@ -101,11 +95,11 @@ def extractLoadYieldCurveFromHistoryPage(job_id: uuid.UUID, page: int) -> list[Y
         # logger.info(f"Downloading {submissions_url} to {submissions_filename}")
         filename = Path(tmpdir).joinpath(f"rates_page{page}.xml")
         req = urllib.request.Request(
-            url, 
+            url,
             # headers=custom_headers
         )
         req = urllib.request.Request(url)
-        
+
         with urllib.request.urlopen(req) as response, open(filename, "wb") as outfile:
             shutil.copyfileobj(response, outfile)
 
@@ -127,7 +121,7 @@ def extractLoadYieldCurveForMonth(job_id: uuid.UUID, yyyymm: int) -> list[YieldC
             # headers=custom_headers
         )
         req = urllib.request.Request(url)
-        
+
         with urllib.request.urlopen(req) as response, open(filename, "wb") as outfile:
             shutil.copyfileobj(response, outfile)
 
@@ -152,12 +146,7 @@ def first_of_next_month(d: date) -> date:
 def extractLoadYieldCurve(session):
     job_id = createNewDataVersionId(session)
 
-    last_curve_date = (
-        session.query(YieldCurve.curve_date)
-               .order_by(YieldCurve.curve_date.desc())
-               .limit(1)
-               .scalar()
-    )
+    last_curve_date = session.query(YieldCurve.curve_date).order_by(YieldCurve.curve_date.desc()).limit(1).scalar()
     logger.info(f"last curve date is {last_curve_date}")
 
     page = 0

@@ -7,7 +7,6 @@ from logging import StreamHandler
 
 from pythonjsonlogger import jsonlogger  # type: ignore
 
-
 allowed_scope_values = [
     "type",
     "http_version",
