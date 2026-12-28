@@ -1,0 +1,148 @@
+# main.py
+from sqlalchemy.orm import sessionmaker
+import zipfile
+import argparse
+import tempfile
+from pathlib import Path
+import urllib.request
+import shutil
+from itertools import batched
+from sec_edgar.config import ENVIRONMENT, EDGAR_BULK_DATA_URL, EDGAR_XBRL_URL
+from sec_edgar.logs import get_level_from_environment, setup_logging, get_logger
+from sec_edgar.db.session import migrate, engine
+from sec_edgar.transform.Submissions import processCompanySubmissionsFromZipfile, getCIKsFromZipfile
+from sec_edgar.transform.CompanyFacts import preprocessFieldIdsFromZipfile, processCompanyFactsFromZipfile
+
+logger = get_logger("sec-edgar-datafeed")
+
+setup_logging(level=get_level_from_environment(ENVIRONMENT))
+
+
+def batchExtractSECEdgarData(submissions_filename: str, facts_filename: str, input_ciks: list[int] | None):
+    logger.info("batchExtractSECEdgarData: starting")
+
+    Session = sessionmaker(bind=engine)
+    session = Session()
+    # rollbak from previous failed sessions
+    session.rollback()
+
+    with zipfile.ZipFile(submissions_filename, "r") as submissions_ziphandle:
+        with zipfile.ZipFile(facts_filename, "r") as facts_ziphandle:
+            sbmsn_ciks = getCIKsFromZipfile(submissions_ziphandle)
+            facts_ciks = getCIKsFromZipfile(facts_ziphandle)
+            ciks = input_ciks if input_ciks is not None else sbmsn_ciks
+
+            ciks1 = list(set(ciks) & set(facts_ciks))
+            ciks_chunks = list(batched(ciks1, 250))
+            num_chunks = len(ciks_chunks)
+            for chunk_idx, ciks_chunk in enumerate(ciks_chunks):
+                logger.info(f"Processing chunk {chunk_idx} of {num_chunks} for company facts")
+                local_ciks = set(ciks_chunk)
+                try:
+                    job_id, new_accn_nos_map = processCompanySubmissionsFromZipfile(session, submissions_ziphandle, local_ciks)
+                    preprocessFieldIdsFromZipfile(session, job_id, facts_ziphandle, local_ciks)
+                    processCompanyFactsFromZipfile(session, job_id, facts_ziphandle, new_accn_nos_map, local_ciks)
+                    logger.info(f"Committing updates for CIKs {ciks_chunk[0]} to {ciks_chunk[-1]}")
+                except Exception as ex:
+                    logger.error(f"Caught error while processing records: {ex}")
+                    logger.error("Rolling back")
+                    session.rollback()
+                else:
+                    try:
+                        session.commit()
+                    except Exception as ex:
+                        logger.error(f"Caught error during commit: {ex}\nRolling back")
+                        session.rollback()
+
+            ciks2 = list(set(ciks) & (set(sbmsn_ciks) - set(facts_ciks)))
+            ciks_chunks = list(batched(ciks2, 20000))
+            num_chunks = len(ciks_chunks)
+            for chunk_idx, ciks_chunk in enumerate(ciks_chunks):
+                logger.info(f"Processing chunk {chunk_idx} of {num_chunks} for submissions")
+                local_ciks = set(ciks_chunk)
+                try:
+                    _, _ = processCompanySubmissionsFromZipfile(session, submissions_ziphandle, local_ciks)
+                    logger.info(f"Committing updates for CIKs {ciks_chunk[0]} to {ciks_chunk[-1]}")
+                except Exception as ex:
+                    logger.error(f"Caught error while processing records: {ex}")
+                    logger.error("Rolling back")
+                    session.rollback()
+                else:
+                    try:
+                        session.commit()
+                    except Exception as ex:
+                        logger.error(f"Caught error during commit: {ex}")
+                        logger.error("Rolling back")
+                        session.rollback()
+
+    session.close()
+
+    logger.info("batchExtractSECEdgarData: completed")
+
+
+def main_cli():
+    logger.info("main_cli starting")
+    # Get arguments from the command line
+    parser = argparse.ArgumentParser(description="Run a single optimization for hardening options based on a JSON file")
+    parser.add_argument(
+        "--ciks",
+        type=int,
+        nargs="+",
+        required=False,
+        help="CIKs for which to extract updated SEC Edgar data",
+    )
+    parser.add_argument(
+        "--submissions-file",
+        type=str,
+        nargs=1,
+        required=False,
+        help="The submissions file pulled from the SEC Edgar site",
+    )
+    parser.add_argument(
+        "--companyfacts-file",
+        type=str,
+        nargs=1,
+        required=False,
+        help="The company facts file pulled from the SEC Edgar site",
+    )
+    args = parser.parse_args()
+    ciks = args.ciks
+    if ((args.submissions_file is not None) and (args.companyfacts_file is None)) or (
+        (args.submissions_file is None) and (args.companyfacts_file is not None)
+    ):
+        logger.error("If one of the SEC files (submissions or company facts) is specified" "the other must be specified as well")
+
+    # run migrations
+    logger.info("Running migrations")
+    migrate()
+
+    if (args.submissions_file is not None) or (args.companyfacts_file is not None):
+        submissions_filename = args.submissions_file[0]
+        facts_filename = args.companyfacts_file[0]
+
+        batchExtractSECEdgarData(submissions_filename, facts_filename, ciks)
+    else:
+        with tempfile.TemporaryDirectory(prefix="secedgar_") as tmpdir:
+            custom_headers = {"User-Agent": "jvstinian.com jvstinian@gmail.com"}
+
+            submissions_url = f"{EDGAR_BULK_DATA_URL}/submissions.zip"
+            submissions_filename = Path(tmpdir).joinpath("submissions.zip")
+            logger.info(f"Downloading {submissions_url} to {submissions_filename}")
+            req = urllib.request.Request(submissions_url, headers=custom_headers)
+            with urllib.request.urlopen(req) as response, open(submissions_filename, "wb") as outfile:
+                shutil.copyfileobj(response, outfile)
+
+            facts_url = f"{EDGAR_XBRL_URL}/companyfacts.zip"
+            facts_filename = Path(tmpdir).joinpath("companyfacts.zip")
+            logger.info(f"Downloading {facts_url} to {facts_filename}")
+            req = urllib.request.Request(facts_url, headers=custom_headers)
+            with urllib.request.urlopen(req) as response, open(facts_filename, "wb") as outfile:
+                shutil.copyfileobj(response, outfile)
+
+            batchExtractSECEdgarData(submissions_filename, facts_filename, ciks)
+
+    logger.info("main_cli exiting")
+
+
+if __name__ == "__main__":
+    main_cli()
