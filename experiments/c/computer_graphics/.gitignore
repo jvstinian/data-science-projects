@@ -1,0 +1,6 @@
+# Executable
+cg-ch01
+cg-ch02
+
+# flake which we're not using right now
+flake.nix
