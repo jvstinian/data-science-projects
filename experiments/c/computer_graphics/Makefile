@@ -1,8 +1,8 @@
 .PHONY: clean
 
-cg: cg.c
-	gcc -g -Og -Wall -Wextra cg.c `pkg-config --libs sdl2` -lm -o cg
+cg: cg-ch02.c
+	gcc -g -Og -Wall -Wextra cg-ch02.c `pkg-config --libs sdl2` -lm -o cg-ch02
 
 clean:
 	@rm -f *.ali
-	@rm -f cg.o cg
+	@rm -f cg-ch02.o cg
