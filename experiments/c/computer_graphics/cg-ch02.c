@@ -191,12 +191,6 @@ struct RGBA trace_ray(struct Point3d o, struct Point3d d, float t_min, float t_m
 
 int main() {
     /* Initialize SDL */
-    /*
-    SDL_INIT_VIDEO : constant :=16#00000020#;
-    SDL_WINDOWPOS_CENTERED : constant := 16#2FFF0000#;
-    SDL_RENDERER_ACCELERATED : constant := 16#00000002#;
-    SDL_EVENTTYPE_QUIT : constant := 16#100#;
-    */
     struct ScreenDims sdims = { SCREEN_WIDTH, SCREEN_HEIGHT }; /*{ 640u, 480u }; */
     struct CanvasDims cdims = { SCREEN_WIDTH, SCREEN_HEIGHT };
     size_t i, j;
@@ -204,10 +198,6 @@ int main() {
     struct CanvasPoint cpt;
     struct Point3d vpt;
     struct RGBA color;
-
-    printf("sizeof(Sphere): %lu\n", sizeof(struct Sphere));
-    /* TODO: Remove */
-    printf("SDL_INIT_VIDEO: x%08x\n", SDL_INIT_VIDEO);
 
     if (SDL_Init(SDL_INIT_VIDEO) != 0) { /* Initialize the video subsystem */
         SDL_Log("Unable to initialize SDL: %s", SDL_GetError());
@@ -237,7 +227,6 @@ int main() {
         return 1;
     }
 
-
     /* The event loop */
     int keep_going = 1;
     SDL_Event event;
@@ -265,7 +254,6 @@ int main() {
             }
         }
 
-        /* Add drawing code here (e.g., lines, shapes, textures) */
         SDL_RenderPresent(renderer); /* Update the screen */
         sleep_ms(1.0 / 30.0);
     }
