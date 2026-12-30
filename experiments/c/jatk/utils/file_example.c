@@ -4,7 +4,9 @@
 #include <errno.h>
 #include <string.h>
 #include <assert.h>
+#include <csv.h>
 
+/*
 enum DataType {
     STRING,
     UINT32,
@@ -44,7 +46,7 @@ struct DataSchema {
     struct DataField fields[1];
 };
 
-/* Data Schema */
+\/* Data Schema *\/
 struct DataSchema* schema_create(size_t cpty){
     if (cpty < 1) {
         cpty = 1;
@@ -71,7 +73,7 @@ int schema_push(struct DataSchema** spp, struct DataField val){
 	(*spp)->length++;
 
 	if ((*spp)->length >= (*spp)->capacity) {
-		/* realloc */
+		\/* realloc *\/
 		int newcap = 2 * (*spp)->capacity;
 		*spp = realloc(*spp, sizeof(struct DataSchema) + (newcap-1)*sizeof(struct DataField));
 		if (*spp == NULL) {
@@ -109,6 +111,7 @@ struct DataSchema* schema_dup(struct DataSchema* sp){
 void schema_destroy(struct DataSchema* sp) {
 	free(sp);
 }
+*/
 
 struct DataFrame {
     size_t rowcapacity;
