@@ -22,7 +22,7 @@ libjatkutils_a_SOURCES = utils.c
 # Change the following to "dist_check_" when ready to avoid installing the file
 dist_check_DATA = example.txt
 
-file_example_SOURCES = csv.c file_example.c
+file_example_SOURCES = df.c file_example.c
 
 test_env_SOURCES = test_env.c
 test_env_CFLAGS = @CHECK_CFLAGS@
