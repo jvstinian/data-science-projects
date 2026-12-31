@@ -52,7 +52,7 @@ AC_SUBST([CHECK_LIBS])
 # 
 # PKG_CHECK_MODULES([MYSQL], [mysqlclient])
 
-AC_CONFIG_FILES([Makefile libjatkutils.pc])
+AC_CONFIG_FILES([Makefile jatkutils.pc])
 AC_OUTPUT
 
 echo \
