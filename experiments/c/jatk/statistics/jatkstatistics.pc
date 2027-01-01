@@ -1,0 +1,15 @@
+prefix=/usr/local
+exec_prefix=${prefix}
+libdir=${exec_prefix}/lib
+includedir=${prefix}/include
+
+Name: statistics
+Description: JATK Statistics Library
+Version: 0.0.1
+URL: 
+Requires:
+Requires.private:
+Conflicts:
+Cflags: -I${includedir}/jatk/statistics
+Libs: -L${libdir} -ljatkstatistics
+Libs.private:
