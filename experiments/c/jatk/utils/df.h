@@ -1,15 +1,7 @@
 #ifndef INC_UTILS_CSV_H
 #define INC_UTILS_CSV_H
-
-/*
-#define _POSIX_C_SOURCE 200809L
-#include <stdio.h>
-#include <stdlib.h>
-#include <errno.h>
-#include <string.h>
-#include <assert.h>
-*/
 #include <stddef.h>
+
 
 enum DataType {
     STRING,
@@ -36,11 +28,20 @@ struct DataSchema {
 
 /* Data Schema */
 struct DataSchema* schema_create(size_t cpty);
-int schema_realloc(struct DataSchema** spp, size_t new_capacity);
 int schema_push(struct DataSchema** spp, struct DataField val);
 size_t schema_number_of_fields(const struct DataSchema* sp);
 enum DataType schema_get_type(const struct DataSchema* sp, size_t idx);
 struct DataSchema* schema_dup(struct DataSchema* sp);
 void schema_destroy(struct DataSchema* sp);
+
+/* Dataframe */
+struct DataFrame;
+struct DataFrame* dataframe_create(size_t rcpty, struct DataSchema* sp);
+void dataframe_destroy(struct DataFrame* dfp);
+void dataframe_print(struct DataFrame* dfp);
+int dataframe_header_check(struct DataFrame* dfp, DelimitedStringParser* sp);
+int dataframe_parse_header(struct DataFrame* dfp, DelimitedStringParser* sp, const char* line);
+int dataframe_parse_line(struct DataFrame* dfp, DelimitedStringParser* sp, size_t line_number, const char* line);
+struct DataFrame* dataframe_read_file(const char* filename, struct DataSchema* sp);
 
 #endif /* INC_UTILS_CSV_H */

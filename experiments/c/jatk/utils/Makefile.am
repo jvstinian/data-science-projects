@@ -23,6 +23,7 @@ libjatkutils_a_SOURCES = string_parse.c df.c utils.c
 dist_check_DATA = example.txt
 
 file_example_SOURCES = string_parse.c df.c file_example.c
+file_example_CFLAGS = -DTEST_DATA_DIR=\"$(srcdir)/data/\"
 
 test_env_SOURCES = test_env.c
 test_env_CFLAGS = @CHECK_CFLAGS@
