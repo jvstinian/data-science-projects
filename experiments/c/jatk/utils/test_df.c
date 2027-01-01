@@ -24,7 +24,7 @@ START_TEST (test_read_csv)
     schema_push(&schema, fld1);
     schema_push(&schema, fld2);
 
-    dfp = dataframe_read_csv(TEST_DATA_DIR "example.txt", schema);
+    dfp = dataframe_read_csv(TEST_DATA_DIR "example.csv", schema);
     ck_assert_msg(dfp != NULL, "could not read file into dataframe");
 
     ck_assert_uint_eq(dataframe_num_rows(dfp), 5);

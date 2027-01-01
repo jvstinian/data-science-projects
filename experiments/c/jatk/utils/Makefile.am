@@ -22,7 +22,7 @@ TESTS = $(check_PROGRAMS)
 libjatkutils_a_SOURCES = string_parse.c df.c
 
 # Change the following to "dist_check_" when ready to avoid installing the file
-dist_check_DATA = data/example.txt
+dist_check_DATA = data/example.csv
 
 test_env_SOURCES = test_env.c
 test_env_CFLAGS = @CHECK_CFLAGS@
