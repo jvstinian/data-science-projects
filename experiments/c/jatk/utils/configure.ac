@@ -24,7 +24,7 @@ LT_INIT
 # AC_CHECK_LIB([lapack], [main])
 
 # Checks for header files.
-# AC_CHECK_HEADERS([limits.h stdint.h stdlib.h string.h unistd.h])
+AC_CHECK_HEADERS([limits.h stdint.h stdio.h stdlib.h errno.h string.h assert.h])
 
 # # Checks for libraries.
 # #AC_SEARCH_LIBS([pthread_create], [pthread])
@@ -44,15 +44,15 @@ AC_TYPE_INT64_T
 AC_FUNC_MALLOC
 # AC_CHECK_FUNCS([bzero clock_gettime fesetround gethostbyname gettimeofday memset modf pow select socket sqrt strerror strspn])
 
-# PKG_CHECK_MODULES([CHECK], [check])
-# AC_SUBST([CHECK_CFLAGS])
-# AC_SUBST([CHECK_LIBS])
+PKG_CHECK_MODULES([CHECK], [check])
+AC_SUBST([CHECK_CFLAGS])
+AC_SUBST([CHECK_LIBS])
 
 # PKG_CHECK_MODULES([LAPACK], [lapack])
 # 
 # PKG_CHECK_MODULES([MYSQL], [mysqlclient])
 
-AC_CONFIG_FILES([Makefile libjatkutils.pc])
+AC_CONFIG_FILES([Makefile jatkutils.pc])
 AC_OUTPUT
 
 echo \
