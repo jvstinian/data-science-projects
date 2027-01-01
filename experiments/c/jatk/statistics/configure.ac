@@ -53,9 +53,9 @@ AC_TYPE_UINT16_T
 AC_FUNC_MALLOC
 # AC_CHECK_FUNCS([bzero clock_gettime fesetround gethostbyname gettimeofday memset modf pow select socket sqrt strerror strspn])
 
-# PKG_CHECK_MODULES([CHECK], [check])
-# AC_SUBST([CHECK_CFLAGS])
-# AC_SUBST([CHECK_LIBS])
+PKG_CHECK_MODULES([CHECK], [check])
+AC_SUBST([CHECK_CFLAGS])
+AC_SUBST([CHECK_LIBS])
 
 PKG_CHECK_MODULES([LAPACK], [lapack])
 # 
@@ -64,6 +64,7 @@ PKG_CHECK_MODULES([LAPACK], [lapack])
 AC_CONFIG_FILES([Makefile
     include/Makefile
     src/Makefile
+    tests/Makefile
     jatkstatistics.pc ])
 AC_OUTPUT
 

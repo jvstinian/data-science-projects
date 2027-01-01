@@ -50,9 +50,9 @@ arch/*.zst
 # Binaries
 utils/test_env
 utils/test_df
+statistics/tests/test_lm
 
 # Test Artifacts
-utils/test-suite.log
-utils/test_*.log
-utils/test_*.trs
-
+**/test-suite.log
+**/test_*.log
+**/test_*.trs

@@ -10,6 +10,6 @@ URL:
 Requires:
 Requires.private:
 Conflicts:
-Cflags: -I${includedir}/jatk/statistics
+Cflags: -I${includedir}/jatk
 Libs: -L${libdir} -ljatkstatistics
 Libs.private:

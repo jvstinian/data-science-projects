@@ -19,16 +19,16 @@ lib_LTLIBRARIES = libjatkstatistics.la
 # libhcdg_la_CFLAGS = -std=c89
 
 # libjatkstatistics_la_SOURCES = statistics.c pareto.c
-libjatkstatistics_la_SOURCES = pareto.c
+libjatkstatistics_la_SOURCES = pareto.c statistics.c
 # libstatistics_a_CFLAGS = -std=c89
 # libstatistics_LDFLAGS = @LAPACK_LDFLAGS@
 
 # TODO: Don't compile statistics.c twice
-statistics_SOURCES = statistics.c
+statistics_SOURCES = example.c
 # statistics_CFLAGS  = -std=c99
 # The following isn't working, going to try LDADD and using builddir instead of srcdir
 # statistics_LDFLAGS = $(top_srcdir)/vendor/mtwister/libmtwister.la
-statistics_LDADD = $(JATK_TOP_BUILDDIR)/vendor/mtwister/libmtwister.la
+statistics_LDADD = libjatkstatistics.la $(JATK_TOP_BUILDDIR)/vendor/mtwister/libmtwister.la
 # Place the helper library (libmtwister.la) in LDADD so Automake ensures the helper library compiles before the application links.
 # Use LDFLAGS for linker options (such as -no-undefined or -rpath) and external system library search paths (-L/some/external/path).
 

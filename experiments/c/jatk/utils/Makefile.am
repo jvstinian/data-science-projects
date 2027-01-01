@@ -25,10 +25,10 @@ libjatkutils_a_SOURCES = string_parse.c df.c
 dist_check_DATA = data/example.csv
 
 test_env_SOURCES = test_env.c
-test_env_CFLAGS = @CHECK_CFLAGS@
+test_env_CFLAGS = $(AM_CFLAGS) @CHECK_CFLAGS@
 test_env_LDFLAGS = @CHECK_LIBS@
 
 test_df_SOURCES = string_parse.c df.c test_df.c
-test_df_CFLAGS = @CHECK_CFLAGS@ -DTEST_DATA_DIR=\"$(srcdir)/data/\"
+test_df_CFLAGS = $(AM_CFLAGS) @CHECK_CFLAGS@ -DTEST_DATA_DIR=\"$(srcdir)/data/\"
 test_df_LDFLAGS = @CHECK_LIBS@
 

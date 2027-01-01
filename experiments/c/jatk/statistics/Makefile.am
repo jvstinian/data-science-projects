@@ -1,5 +1,5 @@
 ACLOCAL_AMFLAGS = -I m4 
-SUBDIRS = include src
+SUBDIRS = include src tests
 
 pkgconfigdir = $(libdir)/pkgconfig
 pkgconfig_DATA = jatkstatistics.pc
