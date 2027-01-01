@@ -3,7 +3,7 @@ AC_PREREQ([2.62])
 m4_include([../m4/jatk_version.m4])
 AC_INIT([jatk-utils], JATK_VERSION, [jvstinian@gmail.com])
 AM_INIT_AUTOMAKE([-Wall -Werror foreign tar-ustar])
-AC_CONFIG_SRCDIR([utils.c])
+AC_CONFIG_SRCDIR([df.c])
 # AC_CONFIG_HEADERS([utils.h])
 AC_CONFIG_MACRO_DIRS([m4])
 

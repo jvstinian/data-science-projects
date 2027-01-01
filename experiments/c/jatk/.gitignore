@@ -23,6 +23,7 @@ stamp-h1
 *.la
 m4/libtool.m4
 m4/lt*.m4
+test-driver
 utils/m4
 finance/m4
 statistics/m4
@@ -34,7 +35,7 @@ py-compile
 log.*
 
 # pkg-config files
-utils/libjatkutils.pc
+utils/jatkutils.pc
 statistics/libjatkstatistics.pc
 finance/libjatkfinance.pc
 
@@ -47,8 +48,11 @@ arch/*.zst
 *.tar.gz
 
 # Binaries
-file-example
-equity-example
+utils/test_env
+utils/test_df
 
-# Data
-example.txt
+# Test Artifacts
+utils/test-suite.log
+utils/test_*.log
+utils/test_*.trs
+
