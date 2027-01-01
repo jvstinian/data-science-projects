@@ -308,7 +308,7 @@ void dataframe_destroy(struct DataFrame* dfp){
 }
 
 
-int dataframe_header_check(struct DataFrame* dfp, DelimitedStringParser* sp) {
+static int dataframe_header_check(struct DataFrame* dfp, DelimitedStringParser* sp) {
     int status = 0;
     size_t c;
     const char *headerstr, *fldstr;
@@ -326,7 +326,7 @@ int dataframe_header_check(struct DataFrame* dfp, DelimitedStringParser* sp) {
     return status;
 }
 
-int dataframe_parse_header(struct DataFrame* dfp, DelimitedStringParser* sp, const char* line) {
+static int dataframe_parse_header(struct DataFrame* dfp, DelimitedStringParser* sp, const char* line) {
     int status = 0;
     size_t i;
     if ((status = delimited_string_parser_set_line(sp, line)) != 0) {
@@ -342,7 +342,7 @@ int dataframe_parse_header(struct DataFrame* dfp, DelimitedStringParser* sp, con
     return status;
 }
 
-int dataframe_parse_line(struct DataFrame* dfp, DelimitedStringParser* sp, size_t line_number, const char* line) {
+static int dataframe_parse_line(struct DataFrame* dfp, DelimitedStringParser* sp, size_t line_number, const char* line) {
     int status = 0;
     size_t i;
     const char* fldstr;
@@ -396,7 +396,30 @@ int dataframe_parse_line(struct DataFrame* dfp, DelimitedStringParser* sp, size_
     dfp->nrows++; /* Increment the number of rows */
 }
 
-struct DataFrame* dataframe_read_file(const char* filename, struct DataSchema* sp) {
+size_t dataframe_num_rows(const struct DataFrame* dfp) {
+    return dfp->nrows;
+}
+
+size_t dataframe_num_cols(const struct DataFrame* dfp) {
+    return dfp->ncols;
+}
+
+int dataframe_field_index(const struct DataFrame* dfp, const char* fld, size_t* out_idx) {
+    size_t c;
+    /* Note: There is no attempt at an optimal search here.
+     *       We anticipate this will be called for a relatively
+     *       small number of fields. */
+    for (c = 0; c < dfp->ncols; c++) {
+        if (!strcmp(fld, dfp->schema->fields[c].field_name)) {
+            *out_idx = c;
+            return 0;
+        }
+    }
+    *out_idx = c;
+    return 1;
+}
+
+struct DataFrame* dataframe_read_csv(const char* filename, struct DataSchema* sp) {
     char *line = NULL;
     size_t len = 0;
     ssize_t nread;
