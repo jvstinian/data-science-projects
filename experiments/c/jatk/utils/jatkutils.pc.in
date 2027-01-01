@@ -10,6 +10,6 @@ URL: @PACKAGE_URL@
 Requires:
 Requires.private:
 Conflicts:
-Cflags: -I${includedir}/jatk
+Cflags: -I${includedir}/jatk/utils
 Libs: -L${libdir} -ljatkutils
 Libs.private:
