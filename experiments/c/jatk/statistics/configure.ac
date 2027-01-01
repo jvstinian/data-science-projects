@@ -62,8 +62,9 @@ PKG_CHECK_MODULES([LAPACK], [lapack])
 # PKG_CHECK_MODULES([MYSQL], [mysqlclient])
 
 AC_CONFIG_FILES([Makefile
+    include/Makefile
     src/Makefile
-    libjatkstatistics.pc ])
+    jatkstatistics.pc ])
 AC_OUTPUT
 
 echo \

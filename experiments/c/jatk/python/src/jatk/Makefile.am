@@ -15,7 +15,7 @@ pkgpyexec_LTLIBRARIES = statistics.la
 statistics_la_SOURCES = statistics.c c_helper.c
 
 # Compilation and linking flags
-statistics_la_CFLAGS = $(PYTHON_CFLAGS) -I$(JATK_TOP_SRCDIR)/statistics/src
+statistics_la_CFLAGS = $(PYTHON_CFLAGS) -I$(JATK_TOP_SRCDIR)/statistics/include
 # TODO: Move from LIBADD to LDADD.  UPDATE: In progress
 statistics_la_LIBADD = $(JATK_TOP_BUILDDIR)/statistics/src/libjatkstatistics.la
 statistics_la_LDFLAGS = -module -shared -avoid-version $(PYTHON_LIBS)
